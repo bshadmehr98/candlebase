@@ -7,7 +7,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // globalFunctions maps the built-in functions to their argument count.

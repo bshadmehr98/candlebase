@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 func TestParsePaths(t *testing.T) {

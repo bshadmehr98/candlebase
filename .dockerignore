@@ -1,6 +1,6 @@
 .git
 bin
-candledb-data
+candlebase-data
 sdk/js/node_modules
 sdk/js/dist
 docs

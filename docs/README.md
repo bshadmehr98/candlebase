@@ -1,9 +1,9 @@
-# candledb documentation
+# candlebase documentation
 
 The documentation has three tracks. They are written to be read in this
 order, because each builds on the one before:
 
-1. **Tour**: what candledb does and how to use it. No Go.
+1. **Tour**: what candlebase does and how to use it. No Go.
 2. **Go by feature**: the Go language, learned by reading one part of the
    codebase per chapter.
 3. **Architecture**: why the code is organised the way it is.
@@ -28,11 +28,11 @@ code when you already know what it is supposed to do.
 
 ## 2. Go by feature
 
-Each chapter takes one part of candledb, shows where its code is, teaches
+Each chapter takes one part of candlebase, shows where its code is, teaches
 the Go that part uses, and ends with an exercise. The chapters go from the
 simplest Go to the most advanced.
 
-| | Part of candledb | Go you learn |
+| | Part of candlebase | Go you learn |
 |---|---|---|
 | [00 How to read this](go/00-how-to-read-this.md) | The repository | Tooling, modules, packages |
 | [01 Types and values](go/01-types-and-values.md) | The domain model | Structs, methods, slices, maps, interfaces, type switches |
@@ -44,7 +44,7 @@ simplest Go to the most advanced.
 | [07 Query engine](go/07-query-engine.md) | Queries and indexes | `slices`, sorting, generics, iterators |
 | [08 Interpreter](go/08-interpreter.md) | Security rules | Lexing, parsing, recursion, function tables |
 | [09 Concurrency](go/09-concurrency.md) | Realtime listeners | Goroutines, channels, `select`, locks, the race detector |
-| [10 Production](go/10-production.md) | The `candledb` command | Flags, logging, signals, shutdown, building and shipping |
+| [10 Production](go/10-production.md) | The `candlebase` command | Flags, logging, signals, shutdown, building and shipping |
 | [11 Continuous integration](go/11-continuous-integration.md) | The CI workflows | What each automated check finds, running it locally, reading a failure |
 | [12 Releasing](go/12-releasing.md) | The release workflow | Versions, tags, Go module releases, multi-architecture images, publishing safely |
 

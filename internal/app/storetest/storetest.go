@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // Run executes the document store contract. open must return a new, empty

@@ -740,13 +740,13 @@ atomic pointer.
 Check a valid rules file and two broken ones with the server binary:
 
 ```sh
-./bin/candledb check-rules examples/todo/candledb.rules
+./bin/candlebase check-rules examples/todo/candlebase.rules
 
 printf 'match /notes/{id} {\n  allow read: if request.auth.uid == owner;\n}\n' > /tmp/bad.rules
-./bin/candledb check-rules /tmp/bad.rules
+./bin/candlebase check-rules /tmp/bad.rules
 
 printf 'match /notes/{id} {\n  allow read: if (1 + 2;\n}\n' > /tmp/bad2.rules
-./bin/candledb check-rules /tmp/bad2.rules
+./bin/candlebase check-rules /tmp/bad2.rules
 ```
 
 The first prints `ok`. The second reports `rules:2:38: unknown name owner`:

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/bshadmehr98/candledb/internal/domain"
-	"github.com/bshadmehr98/candledb/internal/rules"
+	"github.com/bshadmehr98/candlebase/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/rules"
 )
 
 // Get returns one document.

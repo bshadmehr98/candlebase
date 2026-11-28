@@ -8,7 +8,7 @@ allowed to know about which.
 
 ## The problem
 
-Imagine candledb written the direct way. The handler for
+Imagine candlebase written the direct way. The handler for
 `PUT /v1/documents/users/ada` parses the JSON, opens a SQLite transaction,
 checks the security rules with a few `if` statements, writes the row, writes
 the index rows, and then loops over the open listen connections to tell them
@@ -45,10 +45,10 @@ meaning; it is only a shape with enough sides to draw several connections on.
 The vocabulary:
 
 - **Domain** (or core): the concepts of the problem and the rules that hold
-  for them regardless of technology. In candledb: values, documents, paths,
+  for them regardless of technology. In candlebase: values, documents, paths,
   queries, writes, and the security rules language.
 - **Application** (or use cases): the operations the system offers, written
-  in terms of the domain. In candledb: get a document, run a query, commit a
+  in terms of the domain. In candlebase: get a document, run a query, commit a
   batch of writes, listen for changes, sign up, sign in.
 - **Port**: an interface that the application defines to describe something
   it needs from outside, in its own vocabulary. "Something that can store
@@ -108,7 +108,7 @@ flowchart LR
         bcrypt["adapters/bcrypthash"]
     end
 
-    main["cmd/candledb<br/>composition root"]
+    main["cmd/candlebase<br/>composition root"]
 
     http --> app
     sqlite --> app
@@ -139,7 +139,7 @@ hexagon; none leaves it.
 | Driven adapter | [`internal/adapters/instrumented`](../../internal/adapters/instrumented) | A wrapper around any store that counts and times calls. |
 | Driven adapter | [`internal/adapters/jwtauth`](../../internal/adapters/jwtauth) | Access tokens as HS256 JSON Web Tokens. |
 | Driven adapter | [`internal/adapters/bcrypthash`](../../internal/adapters/bcrypthash) | Password hashing with bcrypt. |
-| Composition root | [`cmd/candledb`](../../cmd/candledb) | Flags, wiring, the HTTP server, signals. |
+| Composition root | [`cmd/candlebase`](../../cmd/candlebase) | Flags, wiring, the HTTP server, signals. |
 
 ### The ports
 
@@ -232,10 +232,10 @@ prints, for every package, the packages of this module that it imports
 (excluding tests):
 
 ```sh
-go list -f '{{.ImportPath}}: {{join .Imports " "}}' ./... | tr ' ' '\n' | grep candledb
+go list -f '{{.ImportPath}}: {{join .Imports " "}}' ./... | tr ' ' '\n' | grep candlebase
 ```
 
-The result, with the `candledb/` prefix removed and third-party imports
+The result, with the `candlebase/` prefix removed and third-party imports
 added by hand from the same output:
 
 | Package | Imports from this module | Third-party imports |
@@ -249,7 +249,7 @@ added by hand from the same output:
 | `internal/adapters/jwtauth` | `app`, `domain` | `github.com/golang-jwt/jwt/v5` |
 | `internal/adapters/bcrypthash` | `app` | `golang.org/x/crypto/bcrypt` |
 | `internal/adapters/httpapi` | `app`, `domain`, `adapters/instrumented` | nothing |
-| `cmd/candledb` | `app`, `rules`, and five adapters | nothing |
+| `cmd/candlebase` | `app`, `rules`, and five adapters | nothing |
 
 What the table shows:
 
@@ -347,7 +347,7 @@ forward will not see tokens swept.
 ## The composition root
 
 All of the wiring is in one function, `serve`, in
-[`cmd/candledb/serve.go`](../../cmd/candledb/serve.go). This is the heart of
+[`cmd/candlebase/serve.go`](../../cmd/candlebase/serve.go). This is the heart of
 it:
 
 ```go
@@ -414,7 +414,7 @@ what the work would be.
 
 ### A PostgreSQL store
 
-Goal: run candledb on PostgreSQL instead of SQLite.
+Goal: run candlebase on PostgreSQL instead of SQLite.
 
 1. **Create `internal/adapters/postgres`.** It imports `app`, `domain` and a
    PostgreSQL driver. Nothing else in the module imports the driver.
@@ -449,7 +449,7 @@ Goal: run candledb on PostgreSQL instead of SQLite.
    `storetest.RunUsers`. Pay attention to `TakeRefreshToken`: the contract
    test races eight goroutines for one token and requires exactly one winner.
 6. **Change the composition root.** Add a flag for the connection string in
-   [`cmd/candledb/serve.go`](../../cmd/candledb/serve.go) and call
+   [`cmd/candlebase/serve.go`](../../cmd/candlebase/serve.go) and call
    `postgres.Open` where `sqlite.Open` is called now.
 
 Files changed outside the new package: one. `domain`, `rules`, `app` and
@@ -458,7 +458,7 @@ Files changed outside the new package: one. `domain`, `rules`, `app` and
 One thing the port does not hide: `Service.Commit` serialises all writes
 with a mutex inside the process (see
 [design decisions](03-design-decisions.md)). That assumes a single server
-process owns the database. Running two candledb processes against one
+process owns the database. Running two candlebase processes against one
 PostgreSQL would need that assumption revisited in `app`, and no adapter
 alone can fix it. A port isolates a technology; it does not make every
 property of the system independent of it.
@@ -514,7 +514,7 @@ the same use cases.
   imports no technology.
 - Adapters connect the core to HTTP, SQLite, JWT and bcrypt, and import the
   core, never the reverse.
-- `cmd/candledb` is the only package that knows every concrete type.
+- `cmd/candlebase` is the only package that knows every concrete type.
 - The rule is checked by reading imports, and the places where the code
   bends it are known and listed above.
 

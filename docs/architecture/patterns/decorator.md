@@ -57,7 +57,7 @@ flowchart LR
 Neither the caller nor the real object changes when a decorator is added or
 removed. The stack is assembled in one place.
 
-## In candledb
+## In candlebase
 
 ### HTTP middleware
 

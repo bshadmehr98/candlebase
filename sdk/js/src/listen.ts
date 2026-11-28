@@ -20,7 +20,7 @@ import type { Auth } from "./auth.js";
 import type { FetchLike, Http } from "./http.js";
 import { applyLocally, type WireWrite } from "./mutations.js";
 import { parentOf, queryToWire, runLocally, type QuerySpec } from "./query.js";
-import { CandleDBError, type WireDoc } from "./types.js";
+import { CandlebaseError, type WireDoc } from "./types.js";
 
 export type TargetSpec = { document: string } | { query: QuerySpec };
 
@@ -76,7 +76,7 @@ interface Target {
   id: number;
   spec: TargetSpec;
   onUpdate: (u: ViewUpdate) => void;
-  onError: (err: CandleDBError) => void;
+  onError: (err: CandlebaseError) => void;
   /** The documents the server has told us are in the result. */
   serverDocs: Map<string, WireDoc>;
   /** The database version the server has brought this target up to. */
@@ -119,7 +119,7 @@ export class ListenManager {
 
   // ---- listeners ----
 
-  listen(spec: TargetSpec, onUpdate: (u: ViewUpdate) => void, onError: (err: CandleDBError) => void): () => void {
+  listen(spec: TargetSpec, onUpdate: (u: ViewUpdate) => void, onError: (err: CandlebaseError) => void): () => void {
     const target: Target = {
       id: this.nextTargetId++,
       spec,
@@ -316,7 +316,7 @@ export class ListenManager {
       target.onUpdate({ entries, changes, hasPendingWrites });
     } catch (err) {
       // An exception in application code must not break the stream.
-      console.error("candledb: error in snapshot listener", err);
+      console.error("candlebase: error in snapshot listener", err);
     }
   }
 
@@ -342,7 +342,7 @@ export class ListenManager {
     if (session === null) return; // done for all targets when the stream is ready
     target.session = session;
     const body = { id: target.id, ...("document" in target.spec ? target.spec : { query: queryToWire(target.spec.query) }) };
-    this.http.request("POST", `/v1/listen/${session}/targets`, body).catch((err: CandleDBError) => {
+    this.http.request("POST", `/v1/listen/${session}/targets`, body).catch((err: CandlebaseError) => {
       if (!this.targets.has(target.id) || this.session !== session) return;
       if (err.status === 0 || err.status === 404 || err.status === 410) {
         this.abort?.abort(); // the session is gone: reconnect and start over

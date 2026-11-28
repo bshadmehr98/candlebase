@@ -295,7 +295,7 @@ Practical consequences:
 - `!=` and `not-in` never narrow the scan.
 
 This differs from Firestore, which refuses a query that it cannot answer from
-a single (possibly composite) index. CandleDB answers every query and leaves
+a single (possibly composite) index. candlebase answers every query and leaves
 the cost to you. [Design decisions](../architecture/03-design-decisions.md)
 discusses the trade-off, and the planner itself is in
 [`internal/adapters/sqlite/plan.go`](../../internal/adapters/sqlite/plan.go).

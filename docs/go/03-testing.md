@@ -15,7 +15,7 @@
 
 ## The feature
 
-This chapter's "feature" is the test suite itself. CandleDB has tests at
+This chapter's "feature" is the test suite itself. candlebase has tests at
 every level, from a single function that compares two values up to a test
 that starts the real `serve` command, sends it signals and reads its log.
 They are also the most reliable documentation in the repository: a test
@@ -38,7 +38,7 @@ Tests live beside the code they test, in files whose names end in
 | Adapter | [`internal/adapters/sqlite/*_test.go`](../../internal/adapters/sqlite/) | differential test, benchmarks |
 | Use case | [`internal/app/*_test.go`](../../internal/app/) | fakes, concurrency |
 | Integration | [`test/integration/`](../../test/integration/) | the assembled server over HTTP |
-| End to end | [`cmd/candledb/main_test.go`](../../cmd/candledb/main_test.go) | the real command |
+| End to end | [`cmd/candlebase/main_test.go`](../../cmd/candlebase/main_test.go) | the real command |
 
 ## The testing package
 
@@ -209,7 +209,7 @@ func openDB(tb testing.TB) *sqlite.DB {
 A test file can declare one of two packages.
 
 `package domain_test`, with the `_test` suffix, is an **external** test
-package. It is a separate package that imports `github.com/bshadmehr98/candledb/internal/domain`
+package. It is a separate package that imports `github.com/bshadmehr98/candlebase/internal/domain`
 like any other client, so it can only use exported names. The comment at the
 top of `value_test.go` gives the reason: the tests then exercise the package
 exactly as other packages will. This is the default choice in this codebase.
@@ -563,7 +563,7 @@ clear message instead of hanging. (`select` is explained in chapter 09; read
 it here as "whichever happens first".)
 
 When there is no channel to wait on, poll a condition with a deadline. From
-[`cmd/candledb/main_test.go`](../../cmd/candledb/main_test.go):
+[`cmd/candlebase/main_test.go`](../../cmd/candlebase/main_test.go):
 
 ```go
 // waitFor polls until cond is true. Polling with a deadline is how a test
@@ -584,7 +584,7 @@ func waitFor(t *testing.T, what string, cond func() bool) {
 
 Unit tests with fakes cannot find mistakes in how the parts are connected.
 [`test/integration`](../../test/integration/) builds the server the way
-`cmd/candledb` does, with a real SQLite file, real bcrypt and real tokens,
+`cmd/candlebase` does, with a real SQLite file, real bcrypt and real tokens,
 and talks to it over HTTP. Nothing is faked.
 
 `start` in [`harness_test.go`](../../test/integration/harness_test.go)
@@ -628,7 +628,7 @@ almost nothing and delegates to
 `run(ctx, args, stdout, stderr) error`, a function that takes everything
 `main` would otherwise get from globals. A test can call `run` with its own
 arguments and capture the output. `TestServeEndToEnd` in
-[`cmd/candledb/main_test.go`](../../cmd/candledb/main_test.go) starts the
+[`cmd/candlebase/main_test.go`](../../cmd/candlebase/main_test.go) starts the
 `serve` command on a free port, finds the port in the log output, makes
 requests, changes the rules file and sends the process a `SIGHUP`, takes a
 backup, cancels the context and checks that the server shuts down cleanly.

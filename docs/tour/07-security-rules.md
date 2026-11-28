@@ -32,7 +32,7 @@ equals `uid` may write it.
 
 ## Where the rules come from
 
-The server loads `<data-dir>/candledb.rules` at start, or the file named by
+The server loads `<data-dir>/candlebase.rules` at start, or the file named by
 `-rules`. Three situations are possible:
 
 | Situation | Effect |
@@ -391,7 +391,7 @@ Details:
 
 **Why filter instead of rejecting?** Firestore rejects a query unless it can
 prove, from the query alone, that every possible result would be allowed.
-That proof needs static analysis of rules against queries, which candledb
+That proof needs static analysis of rules against queries, which candlebase
 does not have. The obvious cheaper alternative, "run the query and fail if
 any result is forbidden", has a flaw: it turns the error into a signal. A
 caller could ask for `where ssn == "123-45-6789"` on a collection they may
@@ -547,36 +547,36 @@ client chose itself would have to match the commit time to the microsecond.
 Validate a file without starting a server:
 
 ```sh
-./bin/candledb check-rules candledb-data/candledb.rules
+./bin/candlebase check-rules candlebase-data/candlebase.rules
 ```
 
 ```text
-candledb-data/candledb.rules: ok
+candlebase-data/candlebase.rules: ok
 ```
 
 A broken file gives the position of the first problem and a non-zero exit
 status, which makes the command usable in CI:
 
 ```text
-candledb: ./bad.rules: rules:2:18: unknown name nobody
+candlebase: ./bad.rules: rules:2:18: unknown name nobody
 ```
 
 A running server reloads its rules file when it receives the `SIGHUP`
 signal:
 
 ```sh
-kill -HUP $(pgrep -x candledb)
+kill -HUP $(pgrep -x candlebase)
 ```
 
 ```text
-level=INFO msg="security rules reloaded" file=candledb-data/candledb.rules
+level=INFO msg="security rules reloaded" file=candlebase-data/candlebase.rules
 ```
 
 If the new file does not parse, the server logs the error and **keeps
 enforcing the rules it had**:
 
 ```text
-level=ERROR msg="rules reload failed, keeping the current rules" error="candledb-data/candledb.rules: rules:1:36: expected an expression, found \";\""
+level=ERROR msg="rules reload failed, keeping the current rules" error="candlebase-data/candlebase.rules: rules:1:36: expected an expression, found \";\""
 ```
 
 Requests in progress finish under the rules they started with. Listeners

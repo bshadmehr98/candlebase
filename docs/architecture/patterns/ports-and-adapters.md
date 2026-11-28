@@ -65,7 +65,7 @@ depends on an abstraction it owns. The dashed arrows point *towards* that
 abstraction from the adapters. Nothing points from the application to
 SQLite.
 
-## In candledb
+## In candlebase
 
 ### The port
 
@@ -193,7 +193,7 @@ type Service struct {
 
 and every access goes through it, for example `s.store.Get(ctx, path)` in
 `load`. Which adapter is behind `store` is decided in
-[`cmd/candledb/serve.go`](../../../cmd/candledb/serve.go) for production and
+[`cmd/candlebase/serve.go`](../../../cmd/candlebase/serve.go) for production and
 in each test's set-up for tests.
 
 ### The contract
@@ -248,7 +248,7 @@ func (failing) Query(context.Context, domain.Query, func(domain.Document) bool) 
   single-writer design in `app` quietly assumes a store owned by one
   process ([design decisions](../03-design-decisions.md)).
 - **An interface with one implementation and no test fake is ceremony.** If
-  candledb had only SQLite and tested everything against SQLite, the
+  candlebase had only SQLite and tested everything against SQLite, the
   `Store` interface would be an extra name for `*sqlite.DB`. It earns its
   place here because there are three implementations and the use-case tests
   depend on the fast one.

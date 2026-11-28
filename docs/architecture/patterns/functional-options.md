@@ -45,7 +45,7 @@ sequenceDiagram
 
 The call site names exactly the settings it changes and nothing else.
 
-## In candledb
+## In candlebase
 
 ### The option type and the options
 
@@ -106,7 +106,7 @@ is mandatory.
 ### The call sites
 
 Production, in
-[`cmd/candledb/serve.go`](../../../cmd/candledb/serve.go), sets two:
+[`cmd/candlebase/serve.go`](../../../cmd/candlebase/serve.go), sets two:
 
 ```go
 docs, err := app.New(ctx, store, app.WithLogger(logger), app.WithRules(ruleset))
@@ -346,7 +346,7 @@ without restating the other four.
    with the two swapped? Is that acceptable? Document it or prevent it.
 3. Rewrite `TestQueryLimits` in `app/rules_test.go` to use the new option
    in place of the five-field `WithLimits`.
-4. Add a `-max-query-results` flag in `cmd/candledb/serve.go` and pass it
+4. Add a `-max-query-results` flag in `cmd/candlebase/serve.go` and pass it
    through.
 
 How to verify: `go test ./internal/app ./cmd/...` passes, and a server

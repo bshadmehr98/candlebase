@@ -1,8 +1,8 @@
 /**
  * The HTTP transport: one function that sends a JSON request, attaches the
- * caller's credentials and turns every kind of failure into a CandleDBError.
+ * caller's credentials and turns every kind of failure into a CandlebaseError.
  */
-import { CandleDBError } from "./types.js";
+import { CandlebaseError } from "./types.js";
 
 export type FetchLike = typeof fetch;
 
@@ -44,7 +44,7 @@ export class Http {
     }
     if (!res.ok) {
       const detail = parsed?.error;
-      throw new CandleDBError(
+      throw new CandlebaseError(
         typeof detail?.code === "string" ? detail.code : "internal",
         typeof detail?.message === "string" ? detail.message : `request failed with status ${res.status}`,
         res.status,
@@ -68,7 +68,7 @@ export class Http {
       });
     } catch (err) {
       // fetch rejects only when no response arrived at all.
-      throw new CandleDBError("unavailable", `cannot reach the server: ${(err as Error)?.message ?? err}`);
+      throw new CandlebaseError("unavailable", `cannot reach the server: ${(err as Error)?.message ?? err}`);
     }
   }
 }

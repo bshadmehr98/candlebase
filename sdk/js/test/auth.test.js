@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 
-import { CandleDBError, createClient } from "../dist/index.js";
+import { CandlebaseError, createClient } from "../dist/index.js";
 import { ADMIN_KEY, freshCollection, recorder, startServer, waitFor } from "./helpers.js";
 
 let counter = 0;
@@ -80,7 +80,7 @@ describe("auth", () => {
     await client.auth.signOut();
 
     await assert.rejects(client.auth.signIn(address, "wrong password"), (err) => {
-      assert.ok(err instanceof CandleDBError);
+      assert.ok(err instanceof CandlebaseError);
       assert.equal(err.code, "unauthenticated");
       assert.equal(err.status, 401);
       return true;

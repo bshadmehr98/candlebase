@@ -168,7 +168,7 @@ jobs:
             echo "::error::The repository has no NPM_TOKEN secret, so the client was not published. Add it under Settings > Secrets and variables > Actions, then re-run this job."
             exit 1
           fi
-          # Prereleases go under the "next" tag, so "npm install candledb-client"
+          # Prereleases go under the "next" tag, so "npm install candlebase-client"
           # keeps giving people the last full release.
           if [ "$PRERELEASE" = true ]; then tag=next; else tag=latest; fi
           npm publish --provenance --access public --tag "$tag"

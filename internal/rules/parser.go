@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // maxNesting bounds how deeply expressions may nest, so a hostile or

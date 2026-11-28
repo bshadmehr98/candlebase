@@ -5,11 +5,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/instrumented"
-	"github.com/bshadmehr98/candledb/internal/adapters/memory"
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/app/storetest"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/adapters/instrumented"
+	"github.com/bshadmehr98/candlebase/internal/adapters/memory"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/app/storetest"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // A decorator must be invisible: wrapped, the store still honours the whole

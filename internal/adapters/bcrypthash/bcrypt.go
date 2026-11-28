@@ -4,7 +4,7 @@ package bcrypthash
 import (
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/bshadmehr98/candledb/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/app"
 )
 
 // Hasher hashes passwords with bcrypt at a configurable cost. Each step up

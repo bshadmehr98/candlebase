@@ -51,7 +51,7 @@ version  int64 // version of the last commit; guarded by commitMu
   limit. The benchmark `BenchmarkApply` measures the storage part at roughly
   twelve thousand single-document commits per second on a laptop.
 - A rule that calls `get()` on a slow store delays every other writer.
-- The lock lives in one process. Two candledb processes on one database
+- The lock lives in one process. Two candlebase processes on one database
   would each believe they are the only writer. The design is single-node.
 
 **Alternatives rejected.** Per-document locks allow parallel commits to
@@ -298,7 +298,7 @@ rule lookups: works, at the price of a second pool to size.
 **Context.** In Firestore, "rules are not filters". A query is rejected
 unless the rules can be shown to allow *every* document it could return.
 Firestore proves this by analysing the query against the rules without
-reading data. CandleDB has no such analysis.
+reading data. candlebase has no such analysis.
 
 Without it, the obvious imitation is: run the query, check each result, and
 reject the whole query if any result is forbidden. That leaks. Suppose a

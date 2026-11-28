@@ -18,23 +18,23 @@ how it is built and shipped, and how you find out what it is doing.
 
 ## The feature
 
-`candledb` is one binary with four commands: `serve`, `check-rules`,
+`candlebase` is one binary with four commands: `serve`, `check-rules`,
 `backup` and `version`. `serve` reads its configuration from flags and
 environment variables, opens the database, and runs until it is told to
 stop. Operating it is described in
 [tour: operations](../tour/08-operations.md).
 
-`cmd/candledb` is also the *composition root*: the one place that creates
+`cmd/candlebase` is also the *composition root*: the one place that creates
 the concrete adapters and hands them to the core.
 [Architecture: hexagonal](../architecture/01-hexagonal.md) explains that
 role; this chapter covers the Go around it.
 
 ## Where the code is
 
-- [`cmd/candledb/main.go`](../../cmd/candledb/main.go): `main` and `run`, the command dispatcher.
-- [`cmd/candledb/serve.go`](../../cmd/candledb/serve.go): configuration, wiring, the server's life cycle.
-- [`cmd/candledb/tools.go`](../../cmd/candledb/tools.go): `check-rules` and `backup`.
-- [`cmd/candledb/main_test.go`](../../cmd/candledb/main_test.go): tests that run the real commands.
+- [`cmd/candlebase/main.go`](../../cmd/candlebase/main.go): `main` and `run`, the command dispatcher.
+- [`cmd/candlebase/serve.go`](../../cmd/candlebase/serve.go): configuration, wiring, the server's life cycle.
+- [`cmd/candlebase/tools.go`](../../cmd/candlebase/tools.go): `check-rules` and `backup`.
+- [`cmd/candlebase/main_test.go`](../../cmd/candlebase/main_test.go): tests that run the real commands.
 - [`internal/adapters/httpapi/middleware.go`](../../internal/adapters/httpapi/middleware.go) and [`metrics.go`](../../internal/adapters/httpapi/metrics.go): request logging and `/metrics`.
 - [`internal/adapters/instrumented/store.go`](../../internal/adapters/instrumented/store.go): counters around the store.
 - [`Makefile`](../../Makefile), [`Dockerfile`](../../Dockerfile), [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml): building, packaging, checking ([chapter 11](11-continuous-integration.md)).
@@ -45,7 +45,7 @@ A Go program starts in the function `main` of the package `main`. That
 function takes no arguments and returns nothing: it reads `os.Args`, and
 ends the process with `os.Exit`. Both make it awkward to call from a test.
 
-From `cmd/candledb/main.go`:
+From `cmd/candlebase/main.go`:
 
 ```go
 func main() {
@@ -57,7 +57,7 @@ func main() {
 	stop()
 	if err != nil {
 		if !errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(os.Stderr, "candledb:", err)
+			fmt.Fprintln(os.Stderr, "candlebase:", err)
 		}
 		os.Exit(1)
 	}
@@ -67,7 +67,7 @@ func main() {
 So `main` is kept to what cannot be tested anyway, and everything else is
 in `run`:
 
-From `cmd/candledb/main.go`:
+From `cmd/candlebase/main.go`:
 
 ```go
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
@@ -119,13 +119,13 @@ be tested.
 The `flag` package parses command-line flags. Each command has its own
 `FlagSet`, so `serve` and `backup` can have different flags:
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
-	flags := flag.NewFlagSet("candledb serve", flag.ContinueOnError)
+	flags := flag.NewFlagSet("candlebase serve", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	flags.StringVar(&c.addr, "addr", env("CANDLEDB_ADDR", ":8090"), "address to listen on [CANDLEDB_ADDR]")
-	flags.StringVar(&c.dataDir, "data-dir", env("CANDLEDB_DATA_DIR", "./candledb-data"), "directory for the database and generated secrets [CANDLEDB_DATA_DIR]")
+	flags.StringVar(&c.addr, "addr", env("CANDLEBASE_ADDR", ":8090"), "address to listen on [CANDLEBASE_ADDR]")
+	flags.StringVar(&c.dataDir, "data-dir", env("CANDLEBASE_DATA_DIR", "./candlebase-data"), "directory for the database and generated secrets [CANDLEBASE_DATA_DIR]")
 ```
 
 `StringVar` binds a flag to a variable: the name, the default, and the
@@ -140,7 +140,7 @@ the thing this file is avoiding.
 The default of each flag comes from an environment variable when one is
 set:
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 func env(name, fallback string) string {
@@ -160,7 +160,7 @@ terminal through flags.
 Validation follows parsing, and the server refuses to start with a
 configuration that cannot work:
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 	if err := flags.Parse(args); err != nil {
@@ -204,7 +204,7 @@ without parsing text.
 
 The *handler* decides the output format, and is chosen once:
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 func newLogger(c config, w io.Writer) (*slog.Logger, error) {
@@ -239,14 +239,14 @@ a field.
 
 ## Listening before serving
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 	listener, err := net.Listen("tcp", cfg.addr)
 	if err != nil {
 		return err
 	}
-	logger.Info("candledb is listening", "addr", listener.Addr().String(), "version", version, "tls", cfg.tlsCert != "")
+	logger.Info("candlebase is listening", "addr", listener.Addr().String(), "version", version, "tls", cfg.tlsCert != "")
 ```
 
 `http.ListenAndServe` does both steps in one call and only returns when the
@@ -258,7 +258,7 @@ server that way and reads the port from this log line.
 
 ## Server timeouts
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 	server := &http.Server{
@@ -303,7 +303,7 @@ of the program already knows how to observe.
 
 `serve` waits for it in a `select`, as one of three things that can happen:
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 		case <-ctx.Done():
@@ -342,7 +342,7 @@ still in flight then fail with errors about a closed database.
 `SIGHUP` is by convention the signal for "reread your configuration". The
 older, channel-based API is used for it:
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 	reload := make(chan os.Signal, 1)
@@ -350,7 +350,7 @@ From `cmd/candledb/serve.go`:
 	defer signal.Stop(reload)
 ```
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 		case <-reload:
@@ -407,7 +407,7 @@ reads, by `handleMetrics`. The endpoint requires the admin key.
 
 ## Building the binary
 
-`go build ./cmd/candledb` is enough to get a working binary. The Makefile
+`go build ./cmd/candlebase` is enough to get a working binary. The Makefile
 adds flags that matter for a release:
 
 From `Makefile`:
@@ -420,8 +420,8 @@ LDFLAGS := -s -w -X main.version=$(VERSION)
 From `Makefile`:
 
 ```make
-build: ## build the server into bin/candledb
-	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/candledb ./cmd/candledb
+build: ## build the server into bin/candlebase
+	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/candlebase ./cmd/candlebase
 ```
 
 - `-ldflags "-X main.version=..."` sets a string variable at link time.
@@ -456,18 +456,18 @@ COPY . .
 ARG VERSION=dev
 # CGO_ENABLED=0 produces a static binary with no dependency on system
 # libraries, which is what allows the empty base image below.
-RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /candledb ./cmd/candledb
+RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /candlebase ./cmd/candlebase
 RUN mkdir /data
 
 # distroless/static has no shell and no package manager: nothing to exploit,
 # nothing to update. "nonroot" runs the server as an unprivileged user.
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /candledb /candledb
+COPY --from=build /candlebase /candlebase
 COPY --from=build --chown=nonroot:nonroot /data /data
-ENV CANDLEDB_DATA_DIR=/data
+ENV CANDLEBASE_DATA_DIR=/data
 VOLUME /data
 EXPOSE 8090
-ENTRYPOINT ["/candledb"]
+ENTRYPOINT ["/candlebase"]
 CMD ["serve"]
 ```
 
@@ -490,7 +490,7 @@ step is then reused whenever only the source changed.
 **File permissions.** The data directory holds the database and the token
 signing secret.
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 	// 0700: the directory holds the database and the signing secret, so
@@ -499,7 +499,7 @@ From `cmd/candledb/serve.go`:
 		return fmt.Errorf("creating data directory: %w", err)
 ```
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 	generated := rand.Text() + rand.Text()
@@ -640,19 +640,19 @@ Print the help of `serve` and read the flags, each with its environment
 variable in brackets:
 
 ```sh
-./bin/candledb serve -h
+./bin/candlebase serve -h
 ```
 
 Build a binary with a version, and two for other platforms. They go to
-`/tmp` so the repository's `bin/candledb` is left alone:
+`/tmp` so the repository's `bin/candlebase` is left alone:
 
 ```sh
-go build -ldflags "-X main.version=1.2.3" -o /tmp/candledb-demo ./cmd/candledb
-/tmp/candledb-demo version
+go build -ldflags "-X main.version=1.2.3" -o /tmp/candlebase-demo ./cmd/candlebase
+/tmp/candlebase-demo version
 
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /tmp/candledb.exe ./cmd/candledb
-GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/candledb-arm64 ./cmd/candledb
-file /tmp/candledb.exe /tmp/candledb-arm64 bin/candledb
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /tmp/candlebase.exe ./cmd/candlebase
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/candlebase-arm64 ./cmd/candlebase
+file /tmp/candlebase.exe /tmp/candlebase-arm64 bin/candlebase
 ```
 
 The first prints `1.2.3`. `file` reports a Windows executable, an ARM
@@ -661,21 +661,21 @@ binary, and for the Linux ones the words `statically linked`.
 Watch the life cycle. Start a server with JSON logs and no rules file:
 
 ```sh
-CANDLEDB_LOG_FORMAT=json ./bin/candledb serve -addr 127.0.0.1:18123 -data-dir /tmp/candledb-ch10
+CANDLEBASE_LOG_FORMAT=json ./bin/candlebase serve -addr 127.0.0.1:18123 -data-dir /tmp/candlebase-ch10
 ```
 
 It logs a warning that every request will be denied. In a second terminal:
 
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' -X PUT http://127.0.0.1:18123/v1/documents/a/b -d '{}'
-printf 'match /a/{id} { allow read, write; }\n' > /tmp/candledb-ch10/candledb.rules
-pkill -HUP -x candledb
+printf 'match /a/{id} { allow read, write; }\n' > /tmp/candlebase-ch10/candlebase.rules
+pkill -HUP -x candlebase
 curl -s -o /dev/null -w '%{http_code}\n' -X PUT http://127.0.0.1:18123/v1/documents/a/b -d '{}'
-stat -c '%a %n' /tmp/candledb-ch10 /tmp/candledb-ch10/jwt.secret
+stat -c '%a %n' /tmp/candlebase-ch10 /tmp/candlebase-ch10/jwt.secret
 ```
 
-`pkill -HUP -x candledb` sends `SIGHUP` to every process named exactly
-`candledb`. The first request prints `403`. After the signal the server logs
+`pkill -HUP -x candlebase` sends `SIGHUP` to every process named exactly
+`candlebase`. The first request prints `403`. After the signal the server logs
 `security rules reloaded` and the same request prints `200`. `stat` shows
 `700` for the directory and `600` for the secret. Press Ctrl-C in the first
 terminal and the last log line is `shutting down`.
@@ -703,12 +703,12 @@ make check
 
 Make the maximum number of documents a query may return configurable.
 
-**Goal.** `candledb serve -max-query-results 500` (or the environment
-variable `CANDLEDB_MAX_QUERY_RESULTS`) sets the limit that is 10,000 by
+**Goal.** `candlebase serve -max-query-results 500` (or the environment
+variable `CANDLEBASE_MAX_QUERY_RESULTS`) sets the limit that is 10,000 by
 default. A query without a limit that matches more documents than that is
 refused with `resource_exhausted`.
 
-**Files.** `cmd/candledb/serve.go` and `cmd/candledb/main_test.go`.
+**Files.** `cmd/candlebase/serve.go` and `cmd/candlebase/main_test.go`.
 
 **Hints.**
 
@@ -726,7 +726,7 @@ refused with `resource_exhausted`.
 
 **How to know it works.** The new validation case passes; your test sees
 HTTP status 429 with the code `resource_exhausted` for the unlimited query
-and 200 for the same query with `"limit": 2`; `./bin/candledb serve -h`
+and 200 for the same query with `"limit": 2`; `./bin/candlebase serve -h`
 lists the flag after you rebuild.
 
 **Stretch.** Mount the handlers of `net/http/pprof` under `/debug/pprof/`

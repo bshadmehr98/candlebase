@@ -3,9 +3,9 @@ package memory_test
 import (
 	"testing"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/memory"
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/app/storetest"
+	"github.com/bshadmehr98/candlebase/internal/adapters/memory"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/app/storetest"
 )
 
 func TestStoreContract(t *testing.T) {

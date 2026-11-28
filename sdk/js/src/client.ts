@@ -7,7 +7,7 @@ import { Http, encodePath, type FetchLike } from "./http.js";
 import { ListenManager, type PendingMutation, type ReconnectOptions, type ViewEntry, type ViewUpdate } from "./listen.js";
 import type { WirePrecondition, WireWrite } from "./mutations.js";
 import { queryToWire, type CursorSpec, type OrderDirection, type QuerySpec, type WhereOp } from "./query.js";
-import { CandleDBError, type DocumentData, type Unsubscribe, type WireDoc } from "./types.js";
+import { CandlebaseError, type DocumentData, type Unsubscribe, type WireDoc } from "./types.js";
 import { decodeValue, encodeMap, encodeValue, getField } from "./values.js";
 
 export interface ClientOptions {
@@ -58,17 +58,17 @@ function checkPath(path: string, kind: "document" | "collection"): string {
   const segments = path.split("/");
   const wantEven = kind === "document";
   if (path === "" || segments.some((s) => s === "") || (segments.length % 2 === 0) !== wantEven) {
-    throw new CandleDBError("invalid_argument", `"${path}" is not a valid ${kind} path`);
+    throw new CandlebaseError("invalid_argument", `"${path}" is not a valid ${kind} path`);
   }
   return path;
 }
 
-/** Creates a client for the candledb server at `options.url`. */
-export function createClient(options: ClientOptions): CandleDBClient {
-  return new CandleDBClient(options);
+/** Creates a client for the candlebase server at `options.url`. */
+export function createClient(options: ClientOptions): CandlebaseClient {
+  return new CandlebaseClient(options);
 }
 
-export class CandleDBClient {
+export class CandlebaseClient {
   readonly auth: Auth;
   /** @internal */ readonly _http: Http;
   /** @internal */ readonly _listen: ListenManager;
@@ -119,7 +119,7 @@ export class CandleDBClient {
         return result;
       } catch (err) {
         const conflict =
-          err instanceof CandleDBError && (err.code === "failed_precondition" || err.code === "already_exists");
+          err instanceof CandlebaseError && (err.code === "failed_precondition" || err.code === "already_exists");
         if (!conflict || attempt >= maxAttempts) throw err;
         // A short random pause lets the competing writers spread out.
         await new Promise((resolve) => setTimeout(resolve, Math.random() * 20 * attempt));
@@ -153,7 +153,7 @@ export class CandleDBClient {
       const doc = await this._http.request<WireDoc>("GET", `/v1/documents/${encodePath(path)}`);
       return new DocumentSnapshot(ref, doc, false);
     } catch (err) {
-      if (err instanceof CandleDBError && err.code === "not_found") return new DocumentSnapshot(ref, null, false);
+      if (err instanceof CandlebaseError && err.code === "not_found") return new DocumentSnapshot(ref, null, false);
       throw err;
     }
   }
@@ -249,7 +249,7 @@ export class QuerySnapshot<T extends DocumentData = DocumentData> {
 export class DocumentReference<T extends DocumentData = DocumentData> {
   /** @internal */
   constructor(
-    /** @internal */ readonly _client: CandleDBClient,
+    /** @internal */ readonly _client: CandlebaseClient,
     readonly path: string,
   ) {}
 
@@ -293,7 +293,7 @@ export class DocumentReference<T extends DocumentData = DocumentData> {
    * Calls `onNext` with the document now and again after every change,
    * until the returned function is called.
    */
-  onSnapshot(onNext: (snapshot: DocumentSnapshot<T>) => void, onError?: (err: CandleDBError) => void): Unsubscribe {
+  onSnapshot(onNext: (snapshot: DocumentSnapshot<T>) => void, onError?: (err: CandlebaseError) => void): Unsubscribe {
     return this._client._listen.listen(
       { document: this.path },
       (u) => onNext(new DocumentSnapshot<T>(this, u.entries[0]?.doc ?? null, u.hasPendingWrites)),
@@ -302,8 +302,8 @@ export class DocumentReference<T extends DocumentData = DocumentData> {
   }
 }
 
-function defaultOnError(err: CandleDBError): void {
-  console.error("candledb: listener failed", err);
+function defaultOnError(err: CandlebaseError): void {
+  console.error("candlebase: listener failed", err);
 }
 
 function writeSet(path: string, data: DocumentData, options: SetOptions): WireWrite {
@@ -319,7 +319,7 @@ function writeSet(path: string, data: DocumentData, options: SetOptions): WireWr
 export class Query<T extends DocumentData = DocumentData> {
   /** @internal */
   constructor(
-    /** @internal */ readonly _client: CandleDBClient,
+    /** @internal */ readonly _client: CandlebaseClient,
     /** @internal */ readonly _spec: QuerySpec,
   ) {}
 
@@ -336,7 +336,7 @@ export class Query<T extends DocumentData = DocumentData> {
   }
 
   limit(n: number): Query<T> {
-    if (!Number.isInteger(n) || n < 1) throw new CandleDBError("invalid_argument", "limit must be a positive integer");
+    if (!Number.isInteger(n) || n < 1) throw new CandlebaseError("invalid_argument", "limit must be a positive integer");
     return this.with({ limit: n });
   }
 
@@ -362,17 +362,17 @@ export class Query<T extends DocumentData = DocumentData> {
     const first = values[0];
     if (values.length === 1 && first instanceof DocumentSnapshot) {
       const doc = first._doc;
-      if (!doc) throw new CandleDBError("invalid_argument", "cannot use a missing document as a cursor");
+      if (!doc) throw new CandlebaseError("invalid_argument", "cannot use a missing document as a cursor");
       const fields = this._spec.orderBy.map((o) => {
         const v = getField(doc.data, o.field);
         if (v === undefined) {
-          throw new CandleDBError("invalid_argument", `cursor document has no field "${o.field}"`);
+          throw new CandlebaseError("invalid_argument", `cursor document has no field "${o.field}"`);
         }
         return v;
       });
       return { values: [...fields, doc.id], inclusive };
     }
-    if (values.length === 0) throw new CandleDBError("invalid_argument", "a cursor needs at least one value");
+    if (values.length === 0) throw new CandlebaseError("invalid_argument", "a cursor needs at least one value");
     return { values: values.map(encodeValue), inclusive };
   }
 
@@ -390,7 +390,7 @@ export class Query<T extends DocumentData = DocumentData> {
    * Calls `onNext` with the query's results now and again after every
    * change to them, until the returned function is called.
    */
-  onSnapshot(onNext: (snapshot: QuerySnapshot<T>) => void, onError?: (err: CandleDBError) => void): Unsubscribe {
+  onSnapshot(onNext: (snapshot: QuerySnapshot<T>) => void, onError?: (err: CandlebaseError) => void): Unsubscribe {
     const snap = (e: ViewEntry) => new DocumentSnapshot<T>(new DocumentReference<T>(this._client, e.doc.path), e.doc, e.pending);
     return this._client._listen.listen(
       { query: this._spec },
@@ -410,7 +410,7 @@ export class Query<T extends DocumentData = DocumentData> {
 export class CollectionReference<T extends DocumentData = DocumentData> extends Query<T> {
   /** @internal */
   constructor(
-    client: CandleDBClient,
+    client: CandlebaseClient,
     readonly path: string,
   ) {
     super(client, { collection: path, where: [], orderBy: [], limit: 0 });
@@ -441,7 +441,7 @@ export class WriteBatch {
   private committed = false;
 
   /** @internal */
-  constructor(/** @internal */ protected readonly _client: CandleDBClient) {}
+  constructor(/** @internal */ protected readonly _client: CandlebaseClient) {}
 
   set(ref: DocumentReference, data: DocumentData, options: SetOptions = {}): this {
     this._writes.push(writeSet(ref.path, data, options));
@@ -466,7 +466,7 @@ export class WriteBatch {
 
   /** Applies all writes, or none of them if any is refused. */
   async commit(): Promise<void> {
-    if (this.committed) throw new CandleDBError("failed_precondition", "this batch has already been committed");
+    if (this.committed) throw new CandlebaseError("failed_precondition", "this batch has already been committed");
     this.committed = true;
     await this._client._commit(this._writes);
   }
@@ -480,7 +480,7 @@ export class Transaction extends WriteBatch {
   /** Reads a document and remembers its version for the commit check. */
   async get<T extends DocumentData>(ref: DocumentReference<T>): Promise<DocumentSnapshot<T>> {
     if (this._writes.length > 0) {
-      throw new CandleDBError("failed_precondition", "a transaction must do all its reads before its writes");
+      throw new CandlebaseError("failed_precondition", "a transaction must do all its reads before its writes");
     }
     const snapshot = await ref.get();
     this.reads.set(ref.path, snapshot.exists ? { version: snapshot.version } : { exists: false });

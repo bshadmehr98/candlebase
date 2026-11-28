@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"sync/atomic"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/instrumented"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/adapters/instrumented"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // httpMetrics counts responses by status class.
@@ -35,27 +35,27 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 
-	fmt.Fprintf(w, "# TYPE candledb_http_requests_total counter\n")
-	fmt.Fprintf(w, "candledb_http_requests_total{class=\"2xx_3xx\"} %d\n", s.metrics.ok.Load())
-	fmt.Fprintf(w, "candledb_http_requests_total{class=\"4xx\"} %d\n", s.metrics.clientErr.Load())
-	fmt.Fprintf(w, "candledb_http_requests_total{class=\"5xx\"} %d\n", s.metrics.serverErr.Load())
+	fmt.Fprintf(w, "# TYPE candlebase_http_requests_total counter\n")
+	fmt.Fprintf(w, "candlebase_http_requests_total{class=\"2xx_3xx\"} %d\n", s.metrics.ok.Load())
+	fmt.Fprintf(w, "candlebase_http_requests_total{class=\"4xx\"} %d\n", s.metrics.clientErr.Load())
+	fmt.Fprintf(w, "candlebase_http_requests_total{class=\"5xx\"} %d\n", s.metrics.serverErr.Load())
 
 	stats := s.docs.Stats()
-	fmt.Fprintf(w, "# TYPE candledb_database_version gauge\ncandledb_database_version %d\n", stats.Version)
-	fmt.Fprintf(w, "# TYPE candledb_listen_sessions gauge\ncandledb_listen_sessions %d\n", stats.Sessions)
-	fmt.Fprintf(w, "# TYPE candledb_listen_targets gauge\ncandledb_listen_targets %d\n", stats.Targets)
+	fmt.Fprintf(w, "# TYPE candlebase_database_version gauge\ncandlebase_database_version %d\n", stats.Version)
+	fmt.Fprintf(w, "# TYPE candlebase_listen_sessions gauge\ncandlebase_listen_sessions %d\n", stats.Sessions)
+	fmt.Fprintf(w, "# TYPE candlebase_listen_targets gauge\ncandlebase_listen_targets %d\n", stats.Targets)
 
 	if st := s.storeStats; st != nil {
-		fmt.Fprintf(w, "# TYPE candledb_store_operations_total counter\n")
-		fmt.Fprintf(w, "# TYPE candledb_store_errors_total counter\n")
-		fmt.Fprintf(w, "# TYPE candledb_store_seconds_total counter\n")
+		fmt.Fprintf(w, "# TYPE candlebase_store_operations_total counter\n")
+		fmt.Fprintf(w, "# TYPE candlebase_store_errors_total counter\n")
+		fmt.Fprintf(w, "# TYPE candlebase_store_seconds_total counter\n")
 		for _, op := range []struct {
 			name  string
 			stats *instrumented.OpStats
 		}{{"get", &st.Gets}, {"query", &st.Queries}, {"apply", &st.Applies}} {
-			fmt.Fprintf(w, "candledb_store_operations_total{op=%q} %d\n", op.name, op.stats.Count.Load())
-			fmt.Fprintf(w, "candledb_store_errors_total{op=%q} %d\n", op.name, op.stats.Errors.Load())
-			fmt.Fprintf(w, "candledb_store_seconds_total{op=%q} %g\n", op.name, float64(op.stats.Nanos.Load())/1e9)
+			fmt.Fprintf(w, "candlebase_store_operations_total{op=%q} %d\n", op.name, op.stats.Count.Load())
+			fmt.Fprintf(w, "candlebase_store_errors_total{op=%q} %d\n", op.name, op.stats.Errors.Load())
+			fmt.Fprintf(w, "candlebase_store_seconds_total{op=%q} %g\n", op.name, float64(op.stats.Nanos.Load())/1e9)
 		}
 	}
 }

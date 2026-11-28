@@ -3,7 +3,7 @@
 ## The problem
 
 Who may read and write what is different for every application built on
-candledb. One app has private todo lists; another has chat rooms with
+candlebase. One app has private todo lists; another has chat rooms with
 members; a third has public posts with private drafts. The server cannot
 know these policies in advance, and its operators should not need to edit
 Go code and rebuild the server to state them.
@@ -79,7 +79,7 @@ The first three steps happen once, when the rules are loaded. Only the last
 runs per request. How each step is written in Go is the subject of
 [Go chapter 8](../../go/08-interpreter.md); this page is about the design.
 
-## In candledb
+## In candlebase
 
 The package is [`internal/rules`](../../../internal/rules), six files:
 
@@ -216,7 +216,7 @@ case *memberExpr:
 ```
 
 It is the same recursive walk as `eval`, with names in place of values. A
-rules file with an unknown name is rejected by `candledb check-rules`, at
+rules file with an unknown name is rejected by `candlebase check-rules`, at
 start-up and at reload, with a line and column.
 
 ### Where the interpreter meets the application

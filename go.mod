@@ -1,4 +1,4 @@
-module github.com/bshadmehr98/candledb
+module github.com/bshadmehr98/candlebase
 
 go 1.27.2
 

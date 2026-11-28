@@ -14,15 +14,15 @@ mkdir -p "$OUT"
 for platform in $PLATFORMS; do
   os="${platform%/*}"
   arch="${platform#*/}"
-  name="candledb_${VERSION}_${os}_${arch}"
+  name="candlebase_${VERSION}_${os}_${arch}"
   stage="$OUT/$name"
-  binary="candledb"
-  [ "$os" = windows ] && binary="candledb.exe"
+  binary="candlebase"
+  [ "$os" = windows ] && binary="candlebase.exe"
 
   echo "build $platform"
   mkdir -p "$stage"
   GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -trimpath \
-    -ldflags "-s -w -X main.version=${VERSION}" -o "$stage/$binary" ./cmd/candledb
+    -ldflags "-s -w -X main.version=${VERSION}" -o "$stage/$binary" ./cmd/candlebase
   cp LICENSE README.md "$stage/"
 
   if [ "$os" = windows ]; then
@@ -35,5 +35,5 @@ for platform in $PLATFORMS; do
 done
 
 # One file with a SHA-256 line per archive, verifiable with "sha256sum -c".
-(cd "$OUT" && sha256sum candledb_* > checksums.txt)
+(cd "$OUT" && sha256sum candlebase_* > checksums.txt)
 echo "wrote $(ls "$OUT" | wc -l) files to $OUT/"

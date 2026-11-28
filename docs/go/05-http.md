@@ -15,7 +15,7 @@
 
 ## The feature
 
-Clients talk to candledb over HTTP with JSON bodies: `GET` and `PUT` on
+Clients talk to candlebase over HTTP with JSON bodies: `GET` and `PUT` on
 `/v1/documents/...`, `POST /v1/query`, `POST /v1/commit`, the account
 endpoints, and one long-lived stream for realtime updates. The tour covers
 the API from the user's side in
@@ -520,7 +520,7 @@ in chapter 04 under embedding.
 
 A handler is not the only place to defend the server. The `http.Server`
 itself is configured where the program is assembled. From
-[`cmd/candledb/serve.go`](../../cmd/candledb/serve.go):
+[`cmd/candlebase/serve.go`](../../cmd/candlebase/serve.go):
 
 ```go
 server := &http.Server{
@@ -658,7 +658,7 @@ Start a server and talk to it with `curl`. `-i` shows the status line and
 headers.
 
 ```sh
-./bin/candledb serve -addr 127.0.0.1:18112 -data-dir /tmp/candledb-ch05 -dev-open-rules &
+./bin/candlebase serve -addr 127.0.0.1:18112 -data-dir /tmp/candlebase-ch05 -dev-open-rules &
 
 curl -i -X PUT http://127.0.0.1:18112/v1/documents/users/ada -d '{"name": "Ada", "big": 9007199254740993, "ratio": 2.0}'
 curl -i http://127.0.0.1:18112/v1/documents/users/ada

@@ -2,7 +2,7 @@
  * Accounts: sign-up, sign-in, sign-out, and keeping the access token fresh.
  */
 import { Http, type Credentials } from "./http.js";
-import { CandleDBError, type Unsubscribe } from "./types.js";
+import { CandlebaseError, type Unsubscribe } from "./types.js";
 
 export interface User {
   id: string;
@@ -36,7 +36,7 @@ interface SessionResponse {
   expiresAt: string;
 }
 
-const STORAGE_KEY = "candledb:session";
+const STORAGE_KEY = "candlebase:session";
 
 export class Auth implements Credentials {
   private session: Session | null = null;
@@ -159,7 +159,7 @@ export class Auth implements Credentials {
         );
         if (this.session === session) await this.setSession(toSession(res));
       } catch (err) {
-        if (err instanceof CandleDBError && err.status === 401 && this.session === session) {
+        if (err instanceof CandlebaseError && err.status === 401 && this.session === session) {
           // The other tab may have won the race between our check and our
           // request; only sign out if storage has nothing newer either.
           if (await this.adoptStored(session)) return;

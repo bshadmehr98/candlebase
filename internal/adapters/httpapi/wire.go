@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // This file is the translation layer between JSON on the wire and the

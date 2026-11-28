@@ -14,7 +14,7 @@
 
 ## The feature
 
-CandleDB's use cases (get a document, run a query, commit writes) need
+candlebase's use cases (get a document, run a query, commit writes) need
 somewhere to keep documents. They do not care where. In production that is a
 SQLite file; in most tests it is a few Go maps in memory; in between sits a
 wrapper that counts calls for the `/metrics` endpoint. The tour's
@@ -41,7 +41,7 @@ architectural reasoning is in
 5. [`internal/adapters/bcrypthash/bcrypt.go`](../../internal/adapters/bcrypthash/bcrypt.go)
    and [`internal/adapters/jwtauth/jwt.go`](../../internal/adapters/jwtauth/jwt.go):
    two small adapters around third-party libraries.
-6. [`cmd/candledb/serve.go`](../../cmd/candledb/serve.go): where the pieces
+6. [`cmd/candlebase/serve.go`](../../cmd/candlebase/serve.go): where the pieces
    are connected.
 
 ## An interface is a set of methods
@@ -158,7 +158,7 @@ both.
 ## Small interfaces
 
 Go interfaces are small, often one method. The smaller an interface, the
-more types satisfy it and the easier it is to fake. Two of candledb's ports,
+more types satisfy it and the easier it is to fake. Two of candlebase's ports,
 and the production implementation of the first:
 
 ```go
@@ -204,8 +204,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 ```
 
@@ -215,8 +215,8 @@ The adapter imports `app` and `domain`. Now list what `app` imports:
 go list -f '{{join .Imports "\n"}}' ./internal/app
 ```
 
-The only project packages in the output are `github.com/bshadmehr98/candledb/internal/domain` and
-`github.com/bshadmehr98/candledb/internal/rules`. Package `app` does not import `memory`, `sqlite`,
+The only project packages in the output are `github.com/bshadmehr98/candlebase/internal/domain` and
+`github.com/bshadmehr98/candlebase/internal/rules`. Package `app` does not import `memory`, `sqlite`,
 `httpapi` or any other adapter, and because Go forbids import cycles, it
 **cannot**: the adapters import `app`, so an import in the other direction
 would not compile.
@@ -253,7 +253,7 @@ interface over the part it needs. Likewise `memory.NewStore()` returns
 `*memory.Store`, not `app.Store`.
 
 Something has to know the concrete types and connect them. That is `main`.
-From `serve` in [`cmd/candledb/serve.go`](../../cmd/candledb/serve.go):
+From `serve` in [`cmd/candlebase/serve.go`](../../cmd/candlebase/serve.go):
 
 ```go
 // Assemble the hexagon: driven adapters, then the core, then the
@@ -553,7 +553,7 @@ memory store as an `app.Store`. The mistake only shows up when you run
 packages. Undo both changes.
 
 Finally, see the import rule work. Add
-`import _ "github.com/bshadmehr98/candledb/internal/adapters/memory"` to
+`import _ "github.com/bshadmehr98/candlebase/internal/adapters/memory"` to
 `internal/app/service.go` and run `go build ./...`. The build fails with
 "import cycle not allowed". Remove the line.
 
@@ -587,7 +587,7 @@ maintenance mode in which the server answers queries but changes nothing.
   wrap it, and test the wrapper's reads against it.
 - `ErrUnavailable` already maps to HTTP 503 in `httpapi/errors.go`.
 
-**Stretch.** Add a `-read-only` flag to `cmd/candledb/serve.go` that wraps
+**Stretch.** Add a `-read-only` flag to `cmd/candlebase/serve.go` that wraps
 the store when set, and an end-to-end check that a `PUT` then answers 503
 while a `GET` still works. One line changes in the composition root; nothing
 changes in `app`. That is the hexagon paying off.

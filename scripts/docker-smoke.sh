@@ -4,9 +4,9 @@
 # Used by "make docker-smoke" and by the CI workflow.
 set -euo pipefail
 
-IMAGE="${IMAGE:-candledb:smoke}"
-NAME="candledb-smoke-$$"
-VOLUME="candledb-smoke-$$"
+IMAGE="${IMAGE:-candlebase:smoke}"
+NAME="candlebase-smoke-$$"
+VOLUME="candlebase-smoke-$$"
 PORT="${PORT:-18090}"
 KEY="smoke-test-admin-key-0123456789"
 URL="http://127.0.0.1:${PORT}"
@@ -33,7 +33,7 @@ wait_healthy() {
 
 start() {
   docker run -d --name "$NAME" -p "127.0.0.1:${PORT}:8090" \
-    -v "$VOLUME:/data" -e CANDLEDB_ADMIN_KEY="$KEY" "$IMAGE" >/dev/null
+    -v "$VOLUME:/data" -e CANDLEBASE_ADMIN_KEY="$KEY" "$IMAGE" >/dev/null
   wait_healthy
 }
 

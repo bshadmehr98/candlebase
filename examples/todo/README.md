@@ -8,9 +8,9 @@ From the repository root:
 
 ```sh
 make build sdk                                   # the server binary and the JS client
-mkdir -p candledb-data
-cp examples/todo/candledb.rules candledb-data/   # the server loads <data-dir>/candledb.rules
-./bin/candledb serve                             # listens on :8090
+mkdir -p candlebase-data
+cp examples/todo/candlebase.rules candlebase-data/   # the server loads <data-dir>/candlebase.rules
+./bin/candlebase serve                             # listens on :8090
 
 # in a second terminal: any static file server, started at the repository root
 python3 -m http.server 5173
@@ -23,8 +23,8 @@ Things to try:
 
 - Stop the server and add a todo. It appears greyed out, then disappears when
   the write fails. Start the server again: the list reconnects by itself.
-- Edit `candledb-data/candledb.rules` (for example lower the title limit to
-  10 characters), run `pkill -HUP -x candledb`, and add a long todo.
+- Edit `candlebase-data/candlebase.rules` (for example lower the title limit to
+  10 characters), run `pkill -HUP -x candlebase`, and add a long todo.
   The server rejects it without a restart.
 - Run `make browser-test` from the repository root. It does all of the
   above in three browsers; the script is

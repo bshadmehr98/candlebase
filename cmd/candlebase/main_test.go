@@ -109,7 +109,7 @@ func TestServeFlagValidation(t *testing.T) {
 	}
 
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "candledb.rules"), []byte("match /a {"), 0o600)
+	os.WriteFile(filepath.Join(dir, "candlebase.rules"), []byte("match /a {"), 0o600)
 	if err := run(context.Background(), []string{"serve", "-data-dir", dir, "-addr", "127.0.0.1:0"}, io.Discard, io.Discard); err == nil {
 		t.Error("serve started with a rules file that does not parse")
 	}
@@ -120,7 +120,7 @@ func TestServeFlagValidation(t *testing.T) {
 // shuts down cleanly when its context is cancelled, and can be backed up.
 func TestServeEndToEnd(t *testing.T) {
 	dir := t.TempDir()
-	rulesPath := filepath.Join(dir, "candledb.rules")
+	rulesPath := filepath.Join(dir, "candlebase.rules")
 	os.WriteFile(rulesPath, []byte(`match /notes/{id} { allow read; }`), 0o600)
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -229,7 +229,7 @@ func TestServeEndToEnd(t *testing.T) {
 	// The data is in the backup: serve it and read the document back.
 	restoreDir := t.TempDir()
 	data, _ := os.ReadFile(backupPath)
-	os.WriteFile(filepath.Join(restoreDir, "candledb.db"), data, 0o600)
+	os.WriteFile(filepath.Join(restoreDir, "candlebase.db"), data, 0o600)
 	ctx2, cancel2 := context.WithCancel(context.Background())
 	defer cancel2()
 	logs2 := &syncBuffer{}

@@ -1,6 +1,6 @@
 # 00 · How to read this
 
-This track teaches Go by walking through candledb's own source. The code is
+This track teaches Go by walking through candlebase's own source. The code is
 the real server, not a simplified teaching version; the explanations live in
 these chapters, and the code stays as it would be in any production project.
 
@@ -8,14 +8,14 @@ these chapters, and the code stays as it would be in any production project.
 
 You can already program in some other language, and you want to learn Go by
 reading a complete program instead of isolated snippets. No Go knowledge is
-assumed. Knowledge of what candledb does is assumed, which is why the tour
+assumed. Knowledge of what candlebase does is assumed, which is why the tour
 comes first.
 
 ## Reading order
 
 The documentation has three tracks. Read them in this order:
 
-1. **[The tour](../tour/01-quickstart.md)** explains what candledb is and how
+1. **[The tour](../tour/01-quickstart.md)** explains what candlebase is and how
    to use it. It contains no Go. Read all of it first: every later chapter
    takes for granted that you know what a document, a query, a listener and
    a rule are.
@@ -29,7 +29,7 @@ The documentation has three tracks. Read them in this order:
 
 ## The chapters
 
-| Chapter | Part of candledb | Go you learn |
+| Chapter | Part of candlebase | Go you learn |
 |---|---|---|
 | 00 · How to read this | the repository | tooling, modules, packages |
 | [01 · Types and values](01-types-and-values.md) | documents, values, paths | variables, structs, named types, methods, slices, maps, interfaces, type switches |
@@ -41,7 +41,7 @@ The documentation has three tracks. Read them in this order:
 | [07 · The query engine](07-query-engine.md) | query planning and execution | sorting, generics, building SQL safely |
 | [08 · An interpreter](08-interpreter.md) | the security rules language | lexing, parsing, recursion, tables of functions |
 | [09 · Concurrency](09-concurrency.md) | realtime listeners | goroutines, channels, `select`, locks, the race detector |
-| [10 · Production](10-production.md) | the `candledb` command | flags, logging, signals, graceful shutdown |
+| [10 · Production](10-production.md) | the `candlebase` command | flags, logging, signals, graceful shutdown |
 
 Chapters 01 to 05 each end with an exercise: a small, real change to this
 codebase. Do them. Reading code teaches you to recognise Go; only writing it
@@ -54,7 +54,7 @@ Install Go from <https://go.dev/dl/>. The `go.mod` file at the root of the
 repository names the version the project was written with:
 
 ```
-module github.com/bshadmehr98/candledb
+module github.com/bshadmehr98/candlebase
 
 go 1.27.2
 ```
@@ -74,8 +74,8 @@ root of the repository.
 | Command | What it does |
 |---|---|
 | `go build ./...` | compiles every package and reports errors; writes no files |
-| `go build -o bin/candledb ./cmd/candledb` | compiles the server into the file `bin/candledb` |
-| `go run ./cmd/candledb serve -dev-open-rules` | compiles and runs in one step |
+| `go build -o bin/candlebase ./cmd/candlebase` | compiles the server into the file `bin/candlebase` |
+| `go run ./cmd/candlebase serve -dev-open-rules` | compiles and runs in one step |
 | `go test ./...` | runs every test |
 | `go test ./internal/domain -run TestCompareOrder -v` | runs the tests of one package whose name matches a pattern, verbosely |
 | `go vet ./...` | reports code that compiles but is probably wrong |
@@ -94,7 +94,7 @@ The `Makefile` wraps the common combinations. `make help` lists them:
 
 ```
   help              list the targets
-  build             build the server into bin/candledb
+  build             build the server into bin/candlebase
   run               run a development server with open rules
   test              run all Go tests
   test-short        run Go tests, skipping the long randomised ones
@@ -124,8 +124,8 @@ The `Makefile` wraps the common combinations. `make help` lists them:
 ## Modules and packages
 
 A **module** is a tree of Go code that is versioned and released as one unit.
-The file `go.mod` at its root declares it. Ours starts with `module candledb`,
-so the module's name is `candledb`. `go.mod` also lists the modules we depend
+The file `go.mod` at its root declares it. Ours starts with `module candlebase`,
+so the module's name is `candlebase`. `go.mod` also lists the modules we depend
 on, with exact versions; `go.sum` holds checksums of those so that a download
 cannot be tampered with.
 
@@ -136,7 +136,7 @@ freely; there is nothing to import between files of one directory.
 
 A package is imported by its **import path**: the module name followed by the
 directory. The directory `internal/domain` is therefore imported as
-`"github.com/bshadmehr98/candledb/internal/domain"`, and code then refers to its contents with the
+`"github.com/bshadmehr98/candlebase/internal/domain"`, and code then refers to its contents with the
 package name as a prefix, such as `domain.Compare`.
 
 Visibility is decided by the first letter of a name. A name that starts with
@@ -152,7 +152,7 @@ project, as chapter 04 shows.
 ## The layout of this repository
 
 ```
-cmd/candledb/                 the program: flags, wiring, startup and shutdown
+cmd/candlebase/                 the program: flags, wiring, startup and shutdown
 internal/
   domain/                     values, documents, paths, queries, writes; pure logic, no I/O
     domaintest/               random values for property tests
@@ -168,7 +168,7 @@ internal/
     httpapi/                  the HTTP and JSON API, including the realtime stream
 test/integration/             tests of the assembled server over real HTTP
 sdk/js/                       the TypeScript client (not Go)
-examples/todo/                a small app built on candledb
+examples/todo/                a small app built on candlebase
 docs/                         what you are reading
 ```
 
@@ -177,12 +177,12 @@ Two directory names have a meaning to the Go tools.
 `internal/` restricts imports. Code under `internal/` can only be imported by
 code inside the same module (precisely: by code rooted at the parent of the
 `internal` directory). Nothing outside this repository can depend on our
-packages, so we are free to change them. Almost all of candledb is under
+packages, so we are free to change them. Almost all of candlebase is under
 `internal/` for that reason: it is a program, not a library.
 
 `cmd/` is a convention, not a rule: it holds the packages that build into
 programs. A package named `main` with a function `main` is a program;
-`cmd/candledb` is the only one here.
+`cmd/candlebase` is the only one here.
 
 You can list the packages of the module with `go list ./...`.
 
@@ -215,7 +215,7 @@ go doc ./internal/domain
 go doc ./internal/domain Compare
 go list ./...
 make build
-./bin/candledb version
+./bin/candlebase version
 ```
 
 `go test -short ./...` should print one `ok` line per package that has tests.

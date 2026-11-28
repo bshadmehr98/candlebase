@@ -14,7 +14,7 @@
 
 ## The feature
 
-A candledb database holds **documents**. A document lives at a **path** such
+A candlebase server stores **documents**. A document lives at a **path** such
 as `users/alice`, and its content is a set of named fields. A field holds a
 **value**: null, a boolean, a number, a timestamp, a string, a list or a
 nested map. The tour describes this model in

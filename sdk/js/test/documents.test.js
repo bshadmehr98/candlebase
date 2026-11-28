@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 
 import {
-  CandleDBError,
+  CandlebaseError,
   arrayRemove,
   arrayUnion,
   createClient,
@@ -76,7 +76,7 @@ describe("documents", () => {
   test("update of a missing document fails with not_found", async () => {
     const ref = db.collection(freshCollection()).doc("ghost");
     await assert.rejects(ref.update({ a: 1 }), (err) => {
-      assert.ok(err instanceof CandleDBError);
+      assert.ok(err instanceof CandlebaseError);
       assert.equal(err.code, "not_found");
       assert.equal(err.status, 404);
       return true;
@@ -284,7 +284,7 @@ describe("documents", () => {
   test("an unreachable server yields an 'unavailable' error", async () => {
     const offline = createClient({ url: "http://127.0.0.1:1" });
     await assert.rejects(offline.doc("a/b").get(), (err) => {
-      assert.ok(err instanceof CandleDBError);
+      assert.ok(err instanceof CandlebaseError);
       assert.equal(err.code, "unavailable");
       assert.equal(err.status, 0);
       return true;

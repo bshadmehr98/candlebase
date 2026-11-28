@@ -44,13 +44,13 @@ export type DocumentData = { [field: string]: any };
  * "unavailable" with status 0; invalid arguments caught locally use
  * "invalid_argument" with status 0.
  */
-export class CandleDBError extends Error {
+export class CandlebaseError extends Error {
   readonly code: string;
   readonly status: number;
 
   constructor(code: string, message: string, status = 0) {
     super(message);
-    this.name = "CandleDBError";
+    this.name = "CandlebaseError";
     this.code = code;
     this.status = status;
   }

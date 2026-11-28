@@ -30,7 +30,7 @@ go test -v ./... | grep -c -- '--- PASS'
 | `internal/adapters/jwtauth` | 3 | 9 | 78.1% |
 | `internal/adapters/bcrypthash` | 1 | 1 | 83.3% |
 | `internal/adapters/httpapi` | 7 | 20 | 25.5% |
-| `cmd/candledb` | 4 | 12 | 84.8% |
+| `cmd/candlebase` | 4 | 12 | 84.8% |
 | `test/integration` | 24 | 44 | (see below) |
 | **Total** | **110** | **about 470** | |
 
@@ -68,7 +68,7 @@ it, a few seconds.
 
 ```mermaid
 flowchart TB
-    e2e["End to end: the built binary, the SDK<br/>cmd/candledb, sdk/js/test"]
+    e2e["End to end: the built binary, the SDK<br/>cmd/candlebase, sdk/js/test"]
     integ["Integration: real HTTP, SQLite, bcrypt, JWT<br/>test/integration"]
     appt["Use cases through ports, with fakes<br/>internal/app"]
     contract["Adapter contracts<br/>storetest, differential test"]
@@ -255,7 +255,7 @@ That is what layers 3 and 6 are for.
 
 **What they need:** everything real. `start` in
 [`harness_test.go`](../../test/integration/harness_test.go) builds the same
-object graph as `cmd/candledb`: a SQLite file in a temporary directory,
+object graph as `cmd/candlebase`: a SQLite file in a temporary directory,
 bcrypt (at its minimum cost, for speed), JWT signing, the instrumented
 store, the full HTTP handler with all middleware, served by
 `httptest.NewServer` on a real local port. Requests are real HTTP requests.
@@ -282,7 +282,7 @@ not 240, and why the precise behaviour is tested lower down.
 ### 7. End to end
 
 **Where:** `TestServeEndToEnd` in
-[`cmd/candledb/main_test.go`](../../cmd/candledb/main_test.go), and the
+[`cmd/candlebase/main_test.go`](../../cmd/candlebase/main_test.go), and the
 client's tests in [`sdk/js/test`](../../sdk/js/test).
 
 `TestServeEndToEnd` calls the same `run` function as `main` with real
@@ -291,7 +291,7 @@ checks that the rules are enforced, rewrites the file and sends itself
 `SIGHUP` to check the reload, checks that a broken rules file is refused
 while the old rules stay in force, takes a backup while serving, shuts down
 with a listen stream open, and finally starts a second server on the backup
-and reads the data back. It covers what only exists in `cmd/candledb`:
+and reads the data back. It covers what only exists in `cmd/candlebase`:
 flags, files, signals, shutdown order.
 
 The SDK's tests go one step further out: a separate process (the compiled
@@ -326,7 +326,7 @@ nesting hundreds deep, a wildcard that never closes.
 | locking or the listener hub | `app`, under `-race` |
 | a rules built-in | `rules` |
 | a route, a status code, a JSON field name | `test/integration` and the SDK tests |
-| a flag or the shutdown sequence | `cmd/candledb` |
+| a flag or the shutdown sequence | `cmd/candlebase` |
 | what a person sees in the example app | `test/browser` |
 | a link or a heading in these documents | `test/docs` |
 | the container image | `make docker-smoke` |

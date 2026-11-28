@@ -22,9 +22,9 @@ which runs all of CI and then publishes:
 | What | Where | How people get it |
 |---|---|---|
 | Server binaries for six platforms | A GitHub release | Download an archive from the repository's Releases page |
-| Container image for amd64 and arm64 | GitHub's container registry | `docker pull ghcr.io/bshadmehr98/candledb` |
-| JavaScript client | npm | `npm install candledb-client` |
-| Go module | Nowhere: the tag is the release | `go install github.com/bshadmehr98/candledb/cmd/candledb@latest` |
+| Container image for amd64 and arm64 | GitHub's container registry | `docker pull ghcr.io/bshadmehr98/candlebase` |
+| JavaScript client | npm | `npm install candlebase-client` |
+| Go module | Nowhere: the tag is the release | `go install github.com/bshadmehr98/candlebase/cmd/candlebase@latest` |
 
 All four carry the same version number, taken from the tag.
 
@@ -70,7 +70,7 @@ Go has no package registry to upload to. A module's versions are the git
 tags of its repository. When someone runs
 
 ```sh
-go install github.com/bshadmehr98/candledb/cmd/candledb@latest
+go install github.com/bshadmehr98/candlebase/cmd/candlebase@latest
 ```
 
 the `go` command asks a proxy, `proxy.golang.org`, which fetches the
@@ -81,8 +81,8 @@ hash.
 Two consequences:
 
 - The module path in [`go.mod`](../../go.mod) must be where the repository
-  really lives. That is why it is `github.com/bshadmehr98/candledb` and not
-  just `candledb`.
+  really lives. That is why it is `github.com/bshadmehr98/candlebase` and not
+  just `candlebase`.
 - **A published tag cannot be changed.** If you move `v0.1.0` to a
   different commit, people get either the old code from the proxy or a
   checksum error. A mistake in a release is fixed by releasing `v0.1.1`.
@@ -148,7 +148,7 @@ ARG TARGETOS TARGETARCH
 ```
 
 ```dockerfile
-RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /candledb ./cmd/candledb
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /candlebase ./cmd/candlebase
 ```
 
 The build stage always runs on the machine's own architecture
@@ -235,7 +235,7 @@ The archives can be downloaded from the run's page to try.
    ```
 
 4. Watch the run: `gh run watch`.
-5. Check the results: the Releases page, `docker pull`, `npm view candledb-client`.
+5. Check the results: the Releases page, `docker pull`, `npm view candlebase-client`.
 
 The first time, two things need doing by hand: add the `NPM_TOKEN` secret,
 and, after the first image is pushed, set the package's visibility to
@@ -258,8 +258,8 @@ Build the release archives locally and run one:
 ```sh
 make release-build VERSION=v0.0.0-test
 ls release/
-tar -xzf release/candledb_0.0.0-test_linux_amd64.tar.gz -C /tmp
-/tmp/candledb_0.0.0-test_linux_amd64/candledb version
+tar -xzf release/candlebase_0.0.0-test_linux_amd64.tar.gz -C /tmp
+/tmp/candlebase_0.0.0-test_linux_amd64/candlebase version
 ```
 
 Use the archive for your own system in the last two commands. The output
@@ -281,11 +281,11 @@ cd sdk/js && npm pack --dry-run
 
 ## Exercise: say which commit a binary was built from
 
-`candledb version` prints the version. For a bug report it would help to
+`candlebase version` prints the version. For a bug report it would help to
 also know the exact commit.
 
 - Add a second variable next to `version` in
-  [`cmd/candledb/main.go`](../../cmd/candledb/main.go), named `commit`,
+  [`cmd/candlebase/main.go`](../../cmd/candlebase/main.go), named `commit`,
   with the default `"unknown"`.
 - Print it from the `version` command, for example `0.1.0 (3f2a91c)`.
 - Set it with a second `-X` flag in the [`Makefile`](../../Makefile),
@@ -295,11 +295,11 @@ also know the exact commit.
   [`.dockerignore`](../../.dockerignore)), so there it has to arrive as a
   build argument.
 - Update the test of the `version` command in
-  [`cmd/candledb/main_test.go`](../../cmd/candledb/main_test.go).
+  [`cmd/candlebase/main_test.go`](../../cmd/candlebase/main_test.go).
 
-**How to know it works.** `make build && ./bin/candledb version` prints
+**How to know it works.** `make build && ./bin/candlebase version` prints
 your current commit; `make check` and `make docker-smoke` pass; a binary
-built with plain `go build ./cmd/candledb` prints `dev (unknown)`.
+built with plain `go build ./cmd/candlebase` prints `dev (unknown)`.
 
 **Stretch.** Go already embeds the commit in every binary built from a git
 checkout. Read it with `debug.ReadBuildInfo()` from `runtime/debug`

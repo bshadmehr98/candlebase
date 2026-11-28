@@ -1,6 +1,6 @@
 # 9. Concurrency
 
-Realtime listeners are the part of candledb where many things happen at
+Realtime listeners are the part of candlebase where many things happen at
 once: clients write, other clients receive those writes, connections come
 and go. This chapter teaches Go's concurrency tools on that code.
 
@@ -32,7 +32,7 @@ server hold an ever-growing backlog for it.
 - [`internal/app/service.go`](../../internal/app/service.go): the `Service` struct and its lock.
 - [`internal/app/listen.go`](../../internal/app/listen.go): the hub (who listens to what) and `Session` (one client's stream).
 - [`internal/adapters/httpapi/listen.go`](../../internal/adapters/httpapi/listen.go): the HTTP handler that writes events to the socket.
-- [`cmd/candledb/serve.go`](../../cmd/candledb/serve.go): the server's own goroutine and shutdown.
+- [`cmd/candlebase/serve.go`](../../cmd/candlebase/serve.go): the server's own goroutine and shutdown.
 
 ## Goroutines
 
@@ -271,7 +271,7 @@ disconnect the consumer. Waiting would let a client stall commits.
 Unlimited buffering lets a client exhaust the server's memory. Dropping
 events would leave the client with a wrong picture and no way to know.
 
-candledb disconnects. Each session can be a bounded number of commits
+candlebase disconnects. Each session can be a bounded number of commits
 behind (`SessionBuffer`, 256 by default). `enqueue`, shown above, closes the
 session when that buffer is full. The client notices the stream ending,
 reconnects, and receives fresh snapshots, which is always a correct state.
@@ -578,7 +578,7 @@ what ends each one.
 | `AddTarget` (`go s.Close()`) | closes a session that fell behind | `Close` returns |
 | `serve` | runs `server.Serve` | the server is shut down or fails |
 
-From `cmd/candledb/serve.go`:
+From `cmd/candlebase/serve.go`:
 
 ```go
 	serveErr := make(chan error, 1)
@@ -680,7 +680,7 @@ go test -race ./internal/app -run 'TestConcurrentCommits|TestSlowListenerIsDisco
 Watch a commit travel. Start a server:
 
 ```sh
-./bin/candledb serve -addr 127.0.0.1:18122 -data-dir /tmp/candledb-ch09 -dev-open-rules
+./bin/candlebase serve -addr 127.0.0.1:18122 -data-dir /tmp/candlebase-ch09 -dev-open-rules
 ```
 
 In a second terminal, open the stream. `-N` stops curl from buffering:
@@ -730,7 +730,7 @@ Make the slow-consumer policy observable.
 
 **Goal.** The server counts how many listen sessions it has closed because
 they fell behind, and `/metrics` reports the number as
-`candledb_listen_sessions_dropped_total`.
+`candlebase_listen_sessions_dropped_total`.
 
 **Files.**
 

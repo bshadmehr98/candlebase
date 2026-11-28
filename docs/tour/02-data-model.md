@@ -88,7 +88,7 @@ and a reference as the path string of the document it points to.
 
 ### Integers and doubles
 
-JSON has a single number type, but candledb keeps two: 64-bit integers and
+JSON has a single number type, but candlebase keeps two: 64-bit integers and
 64-bit floating-point numbers ("doubles").
 
 - A number written without a fraction or exponent is an **integer**: `7`,

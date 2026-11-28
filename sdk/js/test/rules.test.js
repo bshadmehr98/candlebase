@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 
-import { CandleDBError, createClient } from "../dist/index.js";
+import { CandlebaseError, createClient } from "../dist/index.js";
 import { ADMIN_KEY, recorder, startServer, waitFor } from "./helpers.js";
 
 const RULES = `
@@ -46,7 +46,7 @@ describe("security rules", () => {
   test("writes are checked against the rules", async () => {
     const id = `w${++counter}`;
     await assert.rejects(anon.doc(`notes/${id}`).set({ owner: "nobody" }), (err) => {
-      assert.ok(err instanceof CandleDBError);
+      assert.ok(err instanceof CandlebaseError);
       assert.equal(err.code, "permission_denied");
       assert.equal(err.status, 403);
       return true;
@@ -127,7 +127,7 @@ describe("security rules", () => {
     const stop = alice.doc("secrets/s2").onSnapshot(rec.onNext, rec.onError);
     try {
       await waitFor(() => rec.errors.length === 1, { message: "the listener error never arrived" });
-      assert.ok(rec.errors[0] instanceof CandleDBError);
+      assert.ok(rec.errors[0] instanceof CandlebaseError);
       assert.equal(rec.errors[0].code, "permission_denied");
       assert.equal(rec.snapshots.length, 0);
     } finally {

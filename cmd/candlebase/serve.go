@@ -18,16 +18,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/bcrypthash"
-	"github.com/bshadmehr98/candledb/internal/adapters/httpapi"
-	"github.com/bshadmehr98/candledb/internal/adapters/instrumented"
-	"github.com/bshadmehr98/candledb/internal/adapters/jwtauth"
-	"github.com/bshadmehr98/candledb/internal/adapters/sqlite"
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/rules"
+	"github.com/bshadmehr98/candlebase/internal/adapters/bcrypthash"
+	"github.com/bshadmehr98/candlebase/internal/adapters/httpapi"
+	"github.com/bshadmehr98/candlebase/internal/adapters/instrumented"
+	"github.com/bshadmehr98/candlebase/internal/adapters/jwtauth"
+	"github.com/bshadmehr98/candlebase/internal/adapters/sqlite"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/rules"
 )
 
-// config is everything "candledb serve" can be told. Every setting is a
+// config is everything "candlebase serve" can be told. Every setting is a
 // flag, and every flag falls back to an environment variable, which is the
 // convenient form in containers.
 type config struct {
@@ -59,30 +59,30 @@ func env(name, fallback string) string {
 
 func parseServeFlags(args []string, stderr io.Writer) (config, error) {
 	var c config
-	flags := flag.NewFlagSet("candledb serve", flag.ContinueOnError)
+	flags := flag.NewFlagSet("candlebase serve", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	flags.StringVar(&c.addr, "addr", env("CANDLEDB_ADDR", ":8090"), "address to listen on [CANDLEDB_ADDR]")
-	flags.StringVar(&c.dataDir, "data-dir", env("CANDLEDB_DATA_DIR", "./candledb-data"), "directory for the database and generated secrets [CANDLEDB_DATA_DIR]")
-	flags.StringVar(&c.rulesFile, "rules", env("CANDLEDB_RULES", ""), "security rules file (default: <data-dir>/candledb.rules) [CANDLEDB_RULES]")
-	flags.BoolVar(&c.devOpenRules, "dev-open-rules", env("CANDLEDB_DEV_OPEN_RULES", "") == "true", "allow every read and write; for local development only [CANDLEDB_DEV_OPEN_RULES]")
-	flags.StringVar(&c.jwtSecret, "jwt-secret", env("CANDLEDB_JWT_SECRET", ""), "secret for signing access tokens, at least 32 bytes (default: generated and kept in <data-dir>) [CANDLEDB_JWT_SECRET]")
-	flags.StringVar(&c.adminKey, "admin-key", env("CANDLEDB_ADMIN_KEY", ""), "bearer key that bypasses security rules; empty disables admin access [CANDLEDB_ADMIN_KEY]")
-	flags.StringVar(&c.corsOrigins, "cors-origins", env("CANDLEDB_CORS_ORIGINS", "*"), "comma-separated browser origins allowed to call the API [CANDLEDB_CORS_ORIGINS]")
-	flags.BoolVar(&c.disableSignup, "disable-signup", env("CANDLEDB_DISABLE_SIGNUP", "") == "true", "refuse new account registrations [CANDLEDB_DISABLE_SIGNUP]")
-	flags.BoolVar(&c.trustProxy, "trust-proxy", env("CANDLEDB_TRUST_PROXY", "") == "true", "take client addresses from X-Forwarded-For [CANDLEDB_TRUST_PROXY]")
-	flags.StringVar(&c.tlsCert, "tls-cert", env("CANDLEDB_TLS_CERT", ""), "TLS certificate file; serves HTTPS when set with -tls-key [CANDLEDB_TLS_CERT]")
-	flags.StringVar(&c.tlsKey, "tls-key", env("CANDLEDB_TLS_KEY", ""), "TLS private key file [CANDLEDB_TLS_KEY]")
-	flags.StringVar(&c.logFormat, "log-format", env("CANDLEDB_LOG_FORMAT", "text"), "log format: text or json [CANDLEDB_LOG_FORMAT]")
-	flags.StringVar(&c.logLevel, "log-level", env("CANDLEDB_LOG_LEVEL", "info"), "log level: debug, info, warn or error [CANDLEDB_LOG_LEVEL]")
+	flags.StringVar(&c.addr, "addr", env("CANDLEBASE_ADDR", ":8090"), "address to listen on [CANDLEBASE_ADDR]")
+	flags.StringVar(&c.dataDir, "data-dir", env("CANDLEBASE_DATA_DIR", "./candlebase-data"), "directory for the database and generated secrets [CANDLEBASE_DATA_DIR]")
+	flags.StringVar(&c.rulesFile, "rules", env("CANDLEBASE_RULES", ""), "security rules file (default: <data-dir>/candlebase.rules) [CANDLEBASE_RULES]")
+	flags.BoolVar(&c.devOpenRules, "dev-open-rules", env("CANDLEBASE_DEV_OPEN_RULES", "") == "true", "allow every read and write; for local development only [CANDLEBASE_DEV_OPEN_RULES]")
+	flags.StringVar(&c.jwtSecret, "jwt-secret", env("CANDLEBASE_JWT_SECRET", ""), "secret for signing access tokens, at least 32 bytes (default: generated and kept in <data-dir>) [CANDLEBASE_JWT_SECRET]")
+	flags.StringVar(&c.adminKey, "admin-key", env("CANDLEBASE_ADMIN_KEY", ""), "bearer key that bypasses security rules; empty disables admin access [CANDLEBASE_ADMIN_KEY]")
+	flags.StringVar(&c.corsOrigins, "cors-origins", env("CANDLEBASE_CORS_ORIGINS", "*"), "comma-separated browser origins allowed to call the API [CANDLEBASE_CORS_ORIGINS]")
+	flags.BoolVar(&c.disableSignup, "disable-signup", env("CANDLEBASE_DISABLE_SIGNUP", "") == "true", "refuse new account registrations [CANDLEBASE_DISABLE_SIGNUP]")
+	flags.BoolVar(&c.trustProxy, "trust-proxy", env("CANDLEBASE_TRUST_PROXY", "") == "true", "take client addresses from X-Forwarded-For [CANDLEBASE_TRUST_PROXY]")
+	flags.StringVar(&c.tlsCert, "tls-cert", env("CANDLEBASE_TLS_CERT", ""), "TLS certificate file; serves HTTPS when set with -tls-key [CANDLEBASE_TLS_CERT]")
+	flags.StringVar(&c.tlsKey, "tls-key", env("CANDLEBASE_TLS_KEY", ""), "TLS private key file [CANDLEBASE_TLS_KEY]")
+	flags.StringVar(&c.logFormat, "log-format", env("CANDLEBASE_LOG_FORMAT", "text"), "log format: text or json [CANDLEBASE_LOG_FORMAT]")
+	flags.StringVar(&c.logLevel, "log-level", env("CANDLEBASE_LOG_LEVEL", "info"), "log level: debug, info, warn or error [CANDLEBASE_LOG_LEVEL]")
 	// These four are not strings, so their environment fallback is applied
 	// with Set, which parses text exactly as the command line would.
-	flags.DurationVar(&c.accessTTL, "access-ttl", time.Hour, "lifetime of access tokens [CANDLEDB_ACCESS_TTL]")
-	flags.DurationVar(&c.refreshTTL, "refresh-ttl", 30*24*time.Hour, "lifetime of refresh tokens [CANDLEDB_REFRESH_TTL]")
-	flags.Float64Var(&c.authRate, "auth-rate", 30, "sign-up, sign-in and refresh attempts allowed per minute per client address [CANDLEDB_AUTH_RATE]")
-	flags.IntVar(&c.authBurst, "auth-burst", 10, "such attempts allowed in a single burst [CANDLEDB_AUTH_BURST]")
+	flags.DurationVar(&c.accessTTL, "access-ttl", time.Hour, "lifetime of access tokens [CANDLEBASE_ACCESS_TTL]")
+	flags.DurationVar(&c.refreshTTL, "refresh-ttl", 30*24*time.Hour, "lifetime of refresh tokens [CANDLEBASE_REFRESH_TTL]")
+	flags.Float64Var(&c.authRate, "auth-rate", 30, "sign-up, sign-in and refresh attempts allowed per minute per client address [CANDLEBASE_AUTH_RATE]")
+	flags.IntVar(&c.authBurst, "auth-burst", 10, "such attempts allowed in a single burst [CANDLEBASE_AUTH_BURST]")
 	for name, variable := range map[string]string{
-		"access-ttl": "CANDLEDB_ACCESS_TTL", "refresh-ttl": "CANDLEDB_REFRESH_TTL",
-		"auth-rate": "CANDLEDB_AUTH_RATE", "auth-burst": "CANDLEDB_AUTH_BURST",
+		"access-ttl": "CANDLEBASE_ACCESS_TTL", "refresh-ttl": "CANDLEBASE_REFRESH_TTL",
+		"auth-rate": "CANDLEBASE_AUTH_RATE", "auth-burst": "CANDLEBASE_AUTH_BURST",
 	} {
 		if v, ok := os.LookupEnv(variable); ok {
 			if err := flags.Set(name, v); err != nil {
@@ -137,7 +137,7 @@ func serve(ctx context.Context, args []string, stderr io.Writer) error {
 		return fmt.Errorf("creating data directory: %w", err)
 	}
 
-	db, err := sqlite.Open(ctx, filepath.Join(cfg.dataDir, "candledb.db"))
+	db, err := sqlite.Open(ctx, filepath.Join(cfg.dataDir, "candlebase.db"))
 	if err != nil {
 		return err
 	}
@@ -172,7 +172,7 @@ func serve(ctx context.Context, args []string, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	tokens, err := jwtauth.New(secret, "candledb", app.SystemClock{})
+	tokens, err := jwtauth.New(secret, "candlebase", app.SystemClock{})
 	if err != nil {
 		return err
 	}
@@ -213,7 +213,7 @@ func serve(ctx context.Context, args []string, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	logger.Info("candledb is listening", "addr", listener.Addr().String(), "version", version, "tls", cfg.tlsCert != "")
+	logger.Info("candlebase is listening", "addr", listener.Addr().String(), "version", version, "tls", cfg.tlsCert != "")
 
 	// The server runs in its own goroutine; its final error comes back on
 	// a channel. The buffer of 1 lets that goroutine finish even if nobody
@@ -262,7 +262,7 @@ func serve(ctx context.Context, args []string, stderr io.Writer) error {
 
 const devRules = "(dev-open-rules)"
 
-func defaultRulesPath(cfg config) string { return filepath.Join(cfg.dataDir, "candledb.rules") }
+func defaultRulesPath(cfg config) string { return filepath.Join(cfg.dataDir, "candlebase.rules") }
 
 // loadRules returns the rules to enforce and a description of where they
 // came from ("" when there is no rules file and everything is denied).

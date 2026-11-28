@@ -28,13 +28,13 @@ func TestMetrics(t *testing.T) {
 
 	res := s.must(200, "GET", "/metrics", adminKey, nil)
 	for _, want := range []string{
-		`candledb_http_requests_total{class="2xx_3xx"}`,
-		`candledb_http_requests_total{class="4xx"} 3`,
-		`candledb_database_version 1`,
-		`candledb_listen_sessions 0`,
-		`candledb_store_operations_total{op="apply"} 1`,
-		`candledb_store_operations_total{op="query"} 1`,
-		`candledb_store_errors_total{op="get"} 0`, // "not found" is not a store error
+		`candlebase_http_requests_total{class="2xx_3xx"}`,
+		`candlebase_http_requests_total{class="4xx"} 3`,
+		`candlebase_database_version 1`,
+		`candlebase_listen_sessions 0`,
+		`candlebase_store_operations_total{op="apply"} 1`,
+		`candlebase_store_operations_total{op="query"} 1`,
+		`candlebase_store_errors_total{op="get"} 0`, // "not found" is not a store error
 	} {
 		if !strings.Contains(res.Raw, want) {
 			t.Errorf("metrics lack %q\n%s", want, res.Raw)

@@ -19,11 +19,11 @@ PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 win
 help: ## list the targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-17s %s\n", $$1, $$2}'
 
-build: ## build the server into bin/candledb
-	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/candledb ./cmd/candledb
+build: ## build the server into bin/candlebase
+	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/candlebase ./cmd/candlebase
 
 run: build ## run a development server with open rules
-	./bin/candledb serve -dev-open-rules
+	./bin/candlebase serve -dev-open-rules
 
 test: ## run all Go tests
 	go test ./...
@@ -72,12 +72,12 @@ vuln: ## look for known vulnerabilities in the code's dependencies
 	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
 rules-check: build ## validate the example app's security rules
-	./bin/candledb check-rules examples/todo/candledb.rules
+	./bin/candlebase check-rules examples/todo/candlebase.rules
 
 cross: ## compile the server for every supported platform
 	@for p in $(PLATFORMS); do \
 		echo "build $$p"; \
-		GOOS=$${p%/*} GOARCH=$${p#*/} CGO_ENABLED=0 go build -o /dev/null ./cmd/candledb || exit 1; \
+		GOOS=$${p%/*} GOARCH=$${p#*/} CGO_ENABLED=0 go build -o /dev/null ./cmd/candlebase || exit 1; \
 	done
 
 sdk: ## build the JavaScript client
@@ -92,7 +92,7 @@ sdk-pack: sdk ## check the contents of the npm package without publishing it
 check: lint tidy-check staticcheck vuln test-race cover-check bench-smoke rules-check cross sdk-test sdk-pack ## everything CI runs, except the container
 
 docker: ## build the container image
-	docker build --build-arg VERSION=$(VERSION) -t candledb:$(VERSION) .
+	docker build --build-arg VERSION=$(VERSION) -t candlebase:$(VERSION) .
 
 browser-test: build sdk ## test the todo example in Chromium, Firefox and WebKit
 	cd test/browser && npm install --no-audit --no-fund && npx playwright test $(BROWSERS)
