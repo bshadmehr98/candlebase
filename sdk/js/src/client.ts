@@ -74,7 +74,10 @@ export class CandlebaseClient {
   /** @internal */ readonly _listen: ListenManager;
 
   constructor(options: ClientOptions) {
-    const baseUrl = options.url.replace(/\/+$/, "");
+    // Trailing slashes are cut off with a loop rather than a /\/+$/ regular
+    // expression, which takes quadratic time on a long run of slashes.
+    let baseUrl = options.url;
+    while (baseUrl.endsWith("/")) baseUrl = baseUrl.slice(0, -1);
     // Calling fetch through a wrapper keeps its `this` binding intact in
     // browsers, where a detached window.fetch throws.
     const fetchFn: FetchLike = options.fetch ?? ((input, init) => fetch(input, init));
