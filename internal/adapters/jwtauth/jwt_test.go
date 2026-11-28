@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/jwtauth"
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/adapters/jwtauth"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 type clock struct{ now time.Time }

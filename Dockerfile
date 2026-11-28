@@ -16,21 +16,21 @@ ARG VERSION=dev
 ARG TARGETOS TARGETARCH
 # CGO_ENABLED=0 produces a static binary with no dependency on system
 # libraries, which is what allows the empty base image below.
-RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /candledb ./cmd/candledb
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /candlebase ./cmd/candlebase
 RUN mkdir /data
 
 # distroless/static has no shell and no package manager: nothing to exploit,
 # nothing to update. "nonroot" runs the server as an unprivileged user.
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /candledb /candledb
+COPY --from=build /candlebase /candlebase
 COPY --from=build --chown=nonroot:nonroot /data /data
-ENV CANDLEDB_DATA_DIR=/data
+ENV CANDLEBASE_DATA_DIR=/data
 VOLUME /data
 EXPOSE 8090
-ENTRYPOINT ["/candledb"]
+ENTRYPOINT ["/candlebase"]
 CMD ["serve"]
 
 # Labels that registries read: they link the image to its source and licence.
-LABEL org.opencontainers.image.source="https://github.com/bshadmehr98/candledb" \
-      org.opencontainers.image.description="A lightweight realtime document database" \
+LABEL org.opencontainers.image.source="https://github.com/bshadmehr98/candlebase" \
+      org.opencontainers.image.description="An open source realtime backend in one binary" \
       org.opencontainers.image.licenses="MIT"

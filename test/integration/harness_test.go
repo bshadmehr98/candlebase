@@ -1,7 +1,7 @@
 // Package integration tests the assembled server from the outside: real
 // SQLite file, real password hashing and tokens, real HTTP. Nothing is
 // replaced by a fake, so these tests exercise the same wiring as
-// cmd/candledb and catch mistakes that sit between the components.
+// cmd/candlebase and catch mistakes that sit between the components.
 package integration
 
 import (
@@ -20,13 +20,13 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/bcrypthash"
-	"github.com/bshadmehr98/candledb/internal/adapters/httpapi"
-	"github.com/bshadmehr98/candledb/internal/adapters/instrumented"
-	"github.com/bshadmehr98/candledb/internal/adapters/jwtauth"
-	"github.com/bshadmehr98/candledb/internal/adapters/sqlite"
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/rules"
+	"github.com/bshadmehr98/candlebase/internal/adapters/bcrypthash"
+	"github.com/bshadmehr98/candlebase/internal/adapters/httpapi"
+	"github.com/bshadmehr98/candlebase/internal/adapters/instrumented"
+	"github.com/bshadmehr98/candlebase/internal/adapters/jwtauth"
+	"github.com/bshadmehr98/candlebase/internal/adapters/sqlite"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/rules"
 )
 
 const (
@@ -58,13 +58,13 @@ type server struct {
 	stop   func()
 }
 
-// start builds a complete server the same way cmd/candledb does and serves
+// start builds a complete server the same way cmd/candlebase does and serves
 // it on a local port chosen by httptest.
 func start(t *testing.T, opt options) *server {
 	t.Helper()
 	ctx := context.Background()
 	if opt.dbPath == "" {
-		opt.dbPath = filepath.Join(t.TempDir(), "candledb.db")
+		opt.dbPath = filepath.Join(t.TempDir(), "candlebase.db")
 	}
 	db, err := sqlite.Open(ctx, opt.dbPath)
 	if err != nil {
@@ -86,7 +86,7 @@ func start(t *testing.T, opt options) *server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tokens, err := jwtauth.New([]byte(jwtSecret), "candledb-test", app.SystemClock{})
+	tokens, err := jwtauth.New([]byte(jwtSecret), "candlebase-test", app.SystemClock{})
 	if err != nil {
 		t.Fatal(err)
 	}

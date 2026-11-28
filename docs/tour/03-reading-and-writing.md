@@ -10,7 +10,7 @@ JavaScript, a client created like this:
 ```js
 import {
   createClient, increment, serverTimestamp, arrayUnion, arrayRemove, deleteField,
-} from "candledb-client";
+} from "candlebase-client";
 
 const db = createClient({ url: "http://localhost:8090" });
 ```
@@ -35,7 +35,7 @@ time:
 ```
 
 Client write methods return a promise that resolves when the server has
-accepted the write and rejects with a `CandleDBError` when it has not.
+accepted the write and rejects with a `CandlebaseError` when it has not.
 
 ## Read
 
@@ -339,7 +339,7 @@ it reveals whether the document exists and at which version.
 
 A **transaction** reads some documents, decides what to write based on what
 it read, and commits only if none of the documents it read has changed in the
-meantime. CandleDB has no server-side transaction sessions. A transaction is
+meantime. candlebase has no server-side transaction sessions. A transaction is
 built from the pieces above, by the client:
 
 1. Read each document and remember its version (or that it was missing).

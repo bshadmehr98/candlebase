@@ -6,9 +6,9 @@ JavaScript client. It takes about ten minutes. Every command and every output
 shown here was run against a real server; only IDs and timestamps will differ
 on your machine.
 
-## What candledb is
+## What candlebase is
 
-CandleDB is a document database that a frontend talks to directly. There is
+candlebase is a realtime backend that a frontend talks to directly. There is
 no application server of your own in between. Three things make that safe and
 useful:
 
@@ -28,15 +28,15 @@ single SQLite file.
 You need Go 1.27 or newer. From the repository root:
 
 ```sh
-make build        # writes bin/candledb
-./bin/candledb serve -dev-open-rules
+make build        # writes bin/candlebase
+./bin/candlebase serve -dev-open-rules
 ```
 
 The server prints two lines and keeps running:
 
 ```text
 level=WARN msg="DEVELOPMENT MODE: security rules are disabled, anyone can read and write everything"
-level=INFO msg="candledb is listening" addr=[::]:8090 version=dev tls=false
+level=INFO msg="candlebase is listening" addr=[::]:8090 version=dev tls=false
 ```
 
 `-dev-open-rules` turns the security rules off so you can experiment. Without
@@ -44,7 +44,7 @@ it, and without a rules file, the server denies every request (see
 [Security rules](07-security-rules.md)). Never use the flag on a server that
 other people can reach.
 
-The server created a directory `./candledb-data` holding the database. Delete
+The server created a directory `./candlebase-data` holding the database. Delete
 it to start over.
 
 ## Store a document

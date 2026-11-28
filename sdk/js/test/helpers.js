@@ -1,4 +1,4 @@
-// Shared test helpers: starting a real candledb server and waiting for
+// Shared test helpers: starting a real candlebase server and waiting for
 // conditions without fixed sleeps.
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -13,10 +13,10 @@ export const ADMIN_KEY = "test-admin-key-0123456789abcdef";
 
 /** Path of the server binary; built on demand if it is missing. */
 function serverBinary() {
-  if (process.env.CANDLEDB_BIN) return process.env.CANDLEDB_BIN;
-  const bin = join(repoRoot, "bin", "candledb");
+  if (process.env.CANDLEBASE_BIN) return process.env.CANDLEBASE_BIN;
+  const bin = join(repoRoot, "bin", "candlebase");
   if (!existsSync(bin)) {
-    execFileSync("go", ["build", "-o", bin, "./cmd/candledb"], { cwd: repoRoot, stdio: "inherit" });
+    execFileSync("go", ["build", "-o", bin, "./cmd/candlebase"], { cwd: repoRoot, stdio: "inherit" });
   }
   return bin;
 }
@@ -38,7 +38,7 @@ function freePort() {
  * -dev-open-rules. Returns { url, stop, kill, start }.
  */
 export async function startServer({ rules, args = [] } = {}) {
-  const dataDir = mkdtempSync(join(tmpdir(), "candledb-sdk-test-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "candlebase-sdk-test-"));
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
   const flags = ["serve", "-addr", `127.0.0.1:${port}`, "-data-dir", dataDir, "-admin-key", ADMIN_KEY, "-log-level", "warn"];

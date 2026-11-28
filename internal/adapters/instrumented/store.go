@@ -4,7 +4,7 @@
 // same interface as the thing it wraps and forwards every call, adding
 // behaviour before and after. Neither the code that uses the store nor the
 // store itself changes: the wrapper is slotted in between where the program
-// is assembled (cmd/candledb).
+// is assembled (cmd/candlebase).
 package instrumented
 
 import (
@@ -13,8 +13,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // OpStats holds the counters for one kind of operation. The fields are

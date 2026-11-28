@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // middleware is a function that wraps a handler to add behaviour around it.

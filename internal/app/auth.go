@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // AuthConfig tunes the account service.

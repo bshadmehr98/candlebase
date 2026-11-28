@@ -7,10 +7,10 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/sqlite"
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/app/storetest"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/adapters/sqlite"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/app/storetest"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // openDB creates a database in a temporary directory that the testing package

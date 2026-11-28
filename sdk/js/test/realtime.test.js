@@ -229,7 +229,7 @@ describe("realtime", () => {
     const admin = createClient({ url: server.url, adminKey: ADMIN_KEY });
     const sessions = async () => {
       const res = await fetch(`${server.url}/metrics`, { headers: { Authorization: `Bearer ${ADMIN_KEY}` } });
-      return Number(/candledb_listen_sessions (\d+)/.exec(await res.text())[1]);
+      return Number(/candlebase_listen_sessions (\d+)/.exec(await res.text())[1]);
     };
     const quiet = createClient({ url: server.url });
     // Earlier tests close their streams without waiting for the server to

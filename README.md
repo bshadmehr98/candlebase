@@ -1,12 +1,13 @@
-# candledb
+# candlebase
 
-[![CI](https://github.com/bshadmehr98/candledb/actions/workflows/ci.yml/badge.svg)](https://github.com/bshadmehr98/candledb/actions/workflows/ci.yml)
-[![Security](https://github.com/bshadmehr98/candledb/actions/workflows/security.yml/badge.svg)](https://github.com/bshadmehr98/candledb/actions/workflows/security.yml)
+[![CI](https://github.com/bshadmehr98/candlebase/actions/workflows/ci.yml/badge.svg)](https://github.com/bshadmehr98/candlebase/actions/workflows/ci.yml)
+[![Security](https://github.com/bshadmehr98/candlebase/actions/workflows/security.yml/badge.svg)](https://github.com/bshadmehr98/candlebase/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A lightweight document database with realtime sync, in the spirit of
-Firestore: a backend that a frontend talks to directly, with no application
-server of your own in between. It is one static binary and one SQLite file.
+An open source realtime backend in one binary: documents, live queries,
+accounts and security rules, in the spirit of Firebase. A frontend talks to
+it directly, with no application server of your own in between. It is one
+static binary and one SQLite file.
 
 It is also a codebase written to be read. The documentation walks through it
 to teach Go, hexagonal architecture and a handful of design patterns. See
@@ -37,17 +38,17 @@ Pick one:
 
 ```sh
 # container image (amd64 and arm64)
-docker run -p 8090:8090 -v candledb-data:/data ghcr.io/bshadmehr98/candledb serve -dev-open-rules
+docker run -p 8090:8090 -v candlebase-data:/data ghcr.io/bshadmehr98/candlebase serve -dev-open-rules
 
 # with Go 1.27 or newer
-go install github.com/bshadmehr98/candledb/cmd/candledb@latest
+go install github.com/bshadmehr98/candlebase/cmd/candlebase@latest
 
 # or download an archive for your platform from
-# https://github.com/bshadmehr98/candledb/releases
+# https://github.com/bshadmehr98/candlebase/releases
 ```
 
 ```sh
-npm install candledb-client      # the JavaScript and TypeScript client
+npm install candlebase-client      # the JavaScript and TypeScript client
 ```
 
 To build from a checkout instead, continue with the quick start.
@@ -57,8 +58,8 @@ To build from a checkout instead, continue with the quick start.
 You need Go 1.27 or newer, and Node 20 or newer for the JavaScript client.
 
 ```sh
-make build                          # builds bin/candledb
-./bin/candledb serve -dev-open-rules
+make build                          # builds bin/candlebase
+./bin/candlebase serve -dev-open-rules
 ```
 
 `-dev-open-rules` lets anyone read and write everything, which is only for
@@ -74,7 +75,7 @@ curl -X POST localhost:8090/v1/query \
 From JavaScript:
 
 ```js
-import { createClient } from "candledb-client";
+import { createClient } from "candlebase-client";
 
 const db = createClient({ url: "http://localhost:8090" });
 await db.doc("users/ada").set({ name: "Ada", age: 36 });
@@ -84,7 +85,7 @@ db.collection("users").where("age", ">", 30).onSnapshot((snapshot) => {
 });
 ```
 
-Without `-dev-open-rules` the server reads `candledb-data/candledb.rules`;
+Without `-dev-open-rules` the server reads `candlebase-data/candlebase.rules`;
 with no rules file it denies everything. A first rules file:
 
 ```
@@ -104,7 +105,7 @@ in order:
 
 | Track | What it covers |
 |---|---|
-| [Tour](docs/tour/01-quickstart.md) | Using candledb: data model, queries, realtime, auth, rules, operations, HTTP API. No Go. |
+| [Tour](docs/tour/01-quickstart.md) | Using candlebase: data model, queries, realtime, auth, rules, operations, HTTP API. No Go. |
 | [Go by feature](docs/go/00-how-to-read-this.md) | The Go language, taught one part of this codebase at a time, from structs to concurrency. |
 | [Architecture](docs/architecture/01-hexagonal.md) | Hexagonal architecture and the design patterns used here, and why. |
 
@@ -117,7 +118,7 @@ ends with an exercise: a small real feature for you to add.
 The layout follows hexagonal architecture:
 
 ```
-cmd/candledb/            the program: wires everything together
+cmd/candlebase/            the program: wires everything together
 internal/
   domain/                values, documents, paths, queries, writes (pure Go, no I/O)
   rules/                 the security rules language: lexer, parser, evaluator
@@ -156,12 +157,12 @@ configuration, TLS, backups, monitoring and a deployment checklist. In
 short:
 
 ```sh
-candledb serve -data-dir /var/lib/candledb -admin-key "$ADMIN_KEY" -cors-origins https://app.example.com
-candledb backup -data-dir /var/lib/candledb /backups/candledb-$(date +%F).db
-candledb check-rules candledb.rules && kill -HUP "$(pidof candledb)"   # reload rules
+candlebase serve -data-dir /var/lib/candlebase -admin-key "$ADMIN_KEY" -cors-origins https://app.example.com
+candlebase backup -data-dir /var/lib/candlebase /backups/candlebase-$(date +%F).db
+candlebase check-rules candlebase.rules && kill -HUP "$(pidof candlebase)"   # reload rules
 ```
 
-Know the limits before relying on it. candledb is a single process on a
+Know the limits before relying on it. candlebase is a single process on a
 single machine. It has no replication or clustering, so its availability is
 that of the machine it runs on, and its write throughput is that of one
 SQLite file. [docs/tour/10-differences-from-firestore.md](docs/tour/10-differences-from-firestore.md)

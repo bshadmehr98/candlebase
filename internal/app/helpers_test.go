@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/memory"
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/domain"
-	"github.com/bshadmehr98/candledb/internal/rules"
+	"github.com/bshadmehr98/candlebase/internal/adapters/memory"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/rules"
 )
 
 var ctx = context.Background()

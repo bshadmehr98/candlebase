@@ -7,7 +7,7 @@
  * microsecond precision for sorting, which a JS Date (milliseconds) would
  * lose.
  */
-import { CandleDBError, type WireMap, type WireValue } from "./types.js";
+import { CandlebaseError, type WireMap, type WireValue } from "./types.js";
 
 const TIMESTAMP = "$timestamp";
 
@@ -33,7 +33,7 @@ export function serverTimestamp(): FieldSentinel {
 
 /** Adds `n` to the field's current number (a missing field counts as 0). */
 export function increment(n: number): FieldSentinel {
-  if (!Number.isFinite(n)) throw new CandleDBError("invalid_argument", "increment needs a finite number");
+  if (!Number.isFinite(n)) throw new CandlebaseError("invalid_argument", "increment needs a finite number");
   return new FieldSentinel("$increment", n);
 }
 
@@ -58,7 +58,7 @@ export const TRANSFORM_KEYS = new Set(["$serverTimestamp", "$increment", "$array
 
 /** Formats a Date in the server's timestamp layout (six fractional digits). */
 export function formatTimestamp(d: Date): string {
-  if (Number.isNaN(d.getTime())) throw new CandleDBError("invalid_argument", "invalid Date");
+  if (Number.isNaN(d.getTime())) throw new CandlebaseError("invalid_argument", "invalid Date");
   return d.toISOString().replace(/Z$/, "000Z");
 }
 
@@ -80,12 +80,12 @@ export function encodeValue(v: unknown): WireValue {
     case "string":
       return v;
     case "number":
-      if (!Number.isFinite(v)) throw new CandleDBError("invalid_argument", "numbers must be finite");
+      if (!Number.isFinite(v)) throw new CandlebaseError("invalid_argument", "numbers must be finite");
       return v;
     case "object":
       break;
     default:
-      throw new CandleDBError("invalid_argument", `values of type ${typeof v} cannot be stored`);
+      throw new CandlebaseError("invalid_argument", `values of type ${typeof v} cannot be stored`);
   }
   if (v instanceof Date) return { [TIMESTAMP]: formatTimestamp(v) };
   if (v instanceof FieldSentinel) {
@@ -99,7 +99,7 @@ export function encodeValue(v: unknown): WireValue {
 /** Converts an application object into its wire form. Undefined fields are skipped. */
 export function encodeMap(obj: Record<string, unknown>): WireMap {
   if (obj === null || typeof obj !== "object" || Array.isArray(obj) || obj instanceof Date) {
-    throw new CandleDBError("invalid_argument", "document data must be an object");
+    throw new CandlebaseError("invalid_argument", "document data must be an object");
   }
   const out: WireMap = {};
   for (const [k, v] of Object.entries(obj)) {

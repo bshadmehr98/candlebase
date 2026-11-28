@@ -1,4 +1,4 @@
-// Command candledb is the database server.
+// Command candlebase is the backend server.
 //
 // This package is the composition root of the hexagon: the one place that
 // knows every concrete type. It builds the adapters, hands them to the
@@ -21,15 +21,15 @@ import (
 // version is replaced at build time: go build -ldflags "-X main.version=1.2.3"
 var version = "dev"
 
-const usage = `candledb - a lightweight document database with realtime sync
+const usage = `candlebase - an open source realtime backend in one binary
 
 Usage:
-  candledb serve [flags]          run the server
-  candledb check-rules <file>     validate a security rules file
-  candledb backup [flags] <dest>  write a consistent copy of the database
-  candledb version                print the version
+  candlebase serve [flags]          run the server
+  candlebase check-rules <file>     validate a security rules file
+  candlebase backup [flags] <dest>  write a consistent copy of the database
+  candlebase version                print the version
 
-Run "candledb <command> -h" to see a command's flags.
+Run "candlebase <command> -h" to see a command's flags.
 `
 
 func main() {
@@ -41,7 +41,7 @@ func main() {
 	stop()
 	if err != nil {
 		if !errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(os.Stderr, "candledb:", err)
+			fmt.Fprintln(os.Stderr, "candlebase:", err)
 		}
 		os.Exit(1)
 	}

@@ -1,16 +1,16 @@
 # 10. Differences from Firestore
 
-CandleDB borrows Firestore's model: documents in collections, queries over
+candlebase borrows Firestore's model: documents in collections, queries over
 one collection, declarative security rules, realtime listeners, a client
 with optimistic updates. It is not a compatible reimplementation. This page
 lists what carries over and what does not, so that someone who knows
 Firestore knows what to expect, and someone choosing between them can see
-the trade. The statements about candledb were checked against its source;
+the trade. The statements about candlebase were checked against its source;
 the Firestore side reflects its public documentation and may have moved on.
 
 ## At a glance
 
-| | Firestore | CandleDB |
+| | Firestore | candlebase |
 |---|---|---|
 | Deployment | managed service, replicated, scales horizontally | one binary and one SQLite file on one machine |
 | Wire protocol | gRPC and a typed REST API | plain JSON over HTTP, Server-Sent Events for listeners |
@@ -39,9 +39,9 @@ These behave the way a Firestore user expects.
 
 ### Queries
 
-| Topic | Firestore | CandleDB | Why |
+| Topic | Firestore | candlebase | Why |
 |---|---|---|---|
-| Composite indexes | A query combining filters or orderings on several fields needs a composite index declared in advance; without it the query is rejected. | Never needed. Every query runs. | CandleDB scans one automatic single-field index and checks the remaining conditions document by document ([Queries](04-queries.md#how-queries-are-executed)). Simpler to use; the cost of a query is no longer bounded by its result size. |
+| Composite indexes | A query combining filters or orderings on several fields needs a composite index declared in advance; without it the query is rejected. | Never needed. Every query runs. | candlebase scans one automatic single-field index and checks the remaining conditions document by document ([Queries](04-queries.md#how-queries-are-executed)). Simpler to use; the cost of a query is no longer bounded by its result size. |
 | Performance guarantee | Query time is proportional to the result size, not the collection size. | True only for queries the chosen index delivers in final order (one ordering, or an equality filter). Others read all candidates. | The same trade as above, seen from the other side. |
 | Range filter and ordering | A range filter implies ordering by that field first. | No connection. Without `orderBy`, results are in document ID order even when there is a range filter. | With a residual filter there is no reason to tie the two together. Add `orderBy` if you want that order. |
 | Range filters on several fields | Restricted, and index-dependent. | Unrestricted. | Residual filtering. |
@@ -56,9 +56,9 @@ These behave the way a Firestore user expects.
 
 ### Security rules
 
-| Topic | Firestore | CandleDB | Why |
+| Topic | Firestore | candlebase | Why |
 |---|---|---|---|
-| Rules and queries | "Rules are not filters": a query is rejected unless the rules provably allow every possible result. | **Rules are filters**: a query returns the documents the caller may read and silently omits the rest. It is never rejected for permissions. | Proving a query safe needs static analysis candledb does not have, and rejecting after the fact would let callers probe for the existence of documents. See [Security rules](07-security-rules.md#rules-and-queries). |
+| Rules and queries | "Rules are not filters": a query is rejected unless the rules provably allow every possible result. | **Rules are filters**: a query returns the documents the caller may read and silently omits the rest. It is never rejected for permissions. | Proving a query safe needs static analysis candlebase does not have, and rejecting after the fact would let callers probe for the existence of documents. See [Security rules](07-security-rules.md#rules-and-queries). |
 | Paths in `get()` / `exists()` | A path literal: `/databases/$(database)/documents/users/$(uid)`. | A string: `"users/" + uid`. | Simpler; there is only one database. |
 | File preamble | `rules_version`, `service cloud.firestore { match /databases/{database}/documents { ... } }`. | None. `match` blocks start at the top level. | |
 | `getAfter()`, `existsAfter()` | See the state after the batch. | Not available. `get()` sees the state before the batch. | Not implemented. |
@@ -70,11 +70,11 @@ These behave the way a Firestore user expects.
 | `request.time` versus server timestamps | A field written with a server timestamp equals `request.time`. | Same: for a write, `request.time` is the commit time. | See the [recipe](07-security-rules.md#write-once-fields-and-server-timestamps). |
 | `request.query` (limit, orderBy) | Available for `list` rules. | Not available. | Rules see documents, not queries. |
 | Errors in `&&` and `\|\|` | | An error on one side is ignored when the other side decides the result, in either order. | |
-| Deployment | Uploaded through the console or CLI. | A file read at start and on `SIGHUP`; `candledb check-rules` validates it. | |
+| Deployment | Uploaded through the console or CLI. | A file read at start and on `SIGHUP`; `candlebase check-rules` validates it. | |
 
 ### Data types
 
-| Topic | Firestore | CandleDB |
+| Topic | Firestore | candlebase |
 |---|---|---|
 | Bytes, geographic point, document reference, vector | Supported. | Not available. Use a base64 string, a map of two numbers, a path string. |
 | Timestamp precision | Microseconds in practice. | Microseconds, UTC. |
@@ -86,7 +86,7 @@ These behave the way a Firestore user expects.
 
 ### Writes and transactions
 
-| Topic | Firestore | CandleDB |
+| Topic | Firestore | candlebase |
 |---|---|---|
 | Transactions | A server-side transaction; reads inside it are consistent with each other. | Assembled by the client from version preconditions and `verify` writes on one commit. Reads are separate requests and are *validated* at commit, not taken from one snapshot. |
 | Read-only transactions | Supported. | A transaction that writes nothing sends nothing and so validates nothing. |
@@ -97,7 +97,7 @@ These behave the way a Firestore user expects.
 
 ### Realtime and the client
 
-| Topic | Firestore | CandleDB |
+| Topic | Firestore | candlebase |
 |---|---|---|
 | Transport | A bidirectional gRPC or WebChannel stream. | A Server-Sent Events stream for messages, ordinary HTTP requests for adding and removing listeners. |
 | Reconnection | Resumes from a resume token; only missed changes are sent. | The listener is re-sent its complete result. The client compares it with what it had and reports only real differences to your code. |
@@ -111,7 +111,7 @@ These behave the way a Firestore user expects.
 
 ### Accounts
 
-| Topic | Firebase Authentication | CandleDB |
+| Topic | Firebase Authentication | candlebase |
 |---|---|---|
 | Sign-in methods | Email, phone, many identity providers, anonymous accounts. | Email and password only. |
 | Email verification, password reset, account deletion | Built in. | Not available. |
@@ -121,17 +121,17 @@ These behave the way a Firestore user expects.
 
 ### Operations
 
-| Topic | Firestore | CandleDB |
+| Topic | Firestore | candlebase |
 |---|---|---|
 | Availability | Replicated across zones or regions. | One process. No replication or failover. |
-| Backups | Managed, with point-in-time recovery. | `candledb backup` writes a consistent file; restore by copying it into place. No point-in-time recovery. |
+| Backups | Managed, with point-in-time recovery. | `candlebase backup` writes a consistent file; restore by copying it into place. No point-in-time recovery. |
 | Triggers, functions, extensions | Cloud Functions and others. | None. Trusted logic runs in your own process with the admin key. |
 | Local emulator | A separate emulator. | The server itself; `-dev-open-rules` for convenience. |
 | Cost model | Per read, write, and stored byte. | A machine. |
 
 ## Choosing
 
-CandleDB fits when one machine is enough, you want to run the whole thing
+candlebase fits when one machine is enough, you want to run the whole thing
 yourself, and you value being able to read and change every part of it. It
 is a poor fit when you need high availability, horizontal write scaling,
 offline-first mobile clients, or the breadth of Firebase's surrounding

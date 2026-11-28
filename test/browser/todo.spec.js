@@ -1,5 +1,5 @@
 // Drives the todo example (examples/todo/index.html) in real browsers,
-// against a real candledb server. These are the only tests in which the
+// against a real candlebase server. These are the only tests in which the
 // client runs where it is meant to run: a browser, with its own fetch,
 // streams, CORS checks and localStorage.
 import { test, expect, signUp, signIn, addTodo, todo, PASSWORD } from "./fixtures.js";
@@ -93,7 +93,7 @@ test("one user cannot see another user's todos", async ({ browser, app }) => {
   // The page only ever asks for its own list. Ask the server for Alice's
   // list directly, to check that it is the rules that keep Bob out and not
   // the page's good manners.
-  const session = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("candledb:session")));
+  const session = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("candlebase:session")));
   const aliceSession = await session(alice);
   const bobSession = await session(bob);
   const queryAlicesTodos = async (token) => {

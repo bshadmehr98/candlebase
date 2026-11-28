@@ -1,5 +1,5 @@
 {
-  "name": "candledb-browser-tests",
+  "name": "candlebase-browser-tests",
   "private": true,
   "description": "Tests of the todo example in real browsers",
   "type": "module",

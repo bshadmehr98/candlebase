@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // This file answers queries. The work is split in two:

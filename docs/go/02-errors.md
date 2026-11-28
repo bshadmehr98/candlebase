@@ -13,7 +13,7 @@
 
 ## The feature
 
-Every request to candledb can fail in ways the client should be told about:
+Every request to candlebase can fail in ways the client should be told about:
 the document does not exist, the rules forbid the write, a precondition did
 not hold, the JSON was malformed. Each of these has a code and an HTTP
 status, listed in the tour's [HTTP API](../tour/09-http-api.md) page.
@@ -102,7 +102,7 @@ or to check it and carry on anyway with a result that is not valid.
 A caller often needs to know *which kind* of failure happened. Comparing
 message strings would be fragile. Instead, a package declares error values
 that stand for a category, and callers compare against them. These are
-called **sentinel errors**. CandleDB has eight, and this is the entire file:
+called **sentinel errors**. candlebase has eight, and this is the entire file:
 
 ```go
 // Sentinel errors. Code that fails wraps one of these with extra context
@@ -270,7 +270,7 @@ func TestSyntaxErrorPosition(t *testing.T) {
 You declare a variable of the type you are looking for and pass its address.
 If `err` or anything it wraps is a `*rules.SyntaxError`, `errors.As` stores
 it in the variable and returns true. Like `errors.Is`, it looks through
-wrapping: `candledb check-rules` wraps the error with the file name, and the
+wrapping: `candlebase check-rules` wraps the error with the file name, and the
 position is still reachable.
 
 Use `errors.Is` for "is it this particular error value?" and `errors.As` for
@@ -416,10 +416,10 @@ rollback. `Apply` in `sqlite/store.go` is written that way.
 returns, whichever `return` it leaves through, and also if it panics. It is
 Go's tool for cleanup, used where other languages use `finally` or
 destructors. From `serve` in
-[`cmd/candledb/serve.go`](../../cmd/candledb/serve.go):
+[`cmd/candlebase/serve.go`](../../cmd/candlebase/serve.go):
 
 ```go
-db, err := sqlite.Open(ctx, filepath.Join(cfg.dataDir, "candledb.db"))
+db, err := sqlite.Open(ctx, filepath.Join(cfg.dataDir, "candlebase.db"))
 if err != nil {
 	return err
 }
@@ -543,7 +543,7 @@ Run a server with open rules on a spare port and look at real error
 responses:
 
 ```sh
-./bin/candledb serve -addr 127.0.0.1:18111 -data-dir /tmp/candledb-ch02 -dev-open-rules &
+./bin/candlebase serve -addr 127.0.0.1:18111 -data-dir /tmp/candlebase-ch02 -dev-open-rules &
 
 curl -i http://127.0.0.1:18111/v1/documents/users/nobody
 curl -i -X PATCH http://127.0.0.1:18111/v1/documents/users/nobody -d '{"a": 1}'

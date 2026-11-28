@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/app"
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // nextEvent waits for the session's next event. Tests of concurrent code

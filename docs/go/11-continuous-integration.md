@@ -129,7 +129,7 @@ Checks that read the code without running it.
 | Tidy module files | `make tidy-check` | A dependency that is imported but not in `go.mod`, or listed but no longer used |
 | staticcheck | `make staticcheck` | A wider set of mistakes: unused code, deprecated functions, comparisons that are always true |
 | Known vulnerabilities | `make vuln` | Functions this code calls that have a published vulnerability |
-| Example rules | `make rules-check` | A syntax error in [`examples/todo/candledb.rules`](../../examples/todo/candledb.rules) |
+| Example rules | `make rules-check` | A syntax error in [`examples/todo/candlebase.rules`](../../examples/todo/candlebase.rules) |
 | Workflow files | `actionlint` | Mistakes in the workflow files themselves |
 
 `staticcheck` and `govulncheck` are fetched with `go run package@latest`,
@@ -491,7 +491,7 @@ in the server's packages. Nothing enforces that. Add a check that does.
   fails if a non-test `.go` file contains `fmt.Println(` or `fmt.Printf(`.
   [`test/docs/docs_test.go`](../../test/docs/docs_test.go) shows how to
   walk the repository from a test.
-- Decide what to do about `cmd/candledb`, where printing to the terminal
+- Decide what to do about `cmd/candlebase`, where printing to the terminal
   is the correct behaviour of `check-rules` and `version`.
 - Check that `make test-integration` picks the new package up without any
   change to the `Makefile` or the workflow, and work out why.

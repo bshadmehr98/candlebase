@@ -112,7 +112,7 @@ An access token is a **JWT** (JSON Web Token): three base64 parts, of which
 the middle one is readable JSON. Decoded, the payload of the token above is:
 
 ```json
-{"email":"ada@example.com","exp":1795475263,"iat":1795471663,"iss":"candledb",
+{"email":"ada@example.com","exp":1795475263,"iat":1795471663,"iss":"candlebase",
  "jti":"AWYV3KWW7VR25I2UXIXQZLDI4P","sub":"VIOT2ZUZIFQXJYLJSVQ2DMAX26"}
 ```
 
@@ -186,7 +186,7 @@ The client then handles the tokens for you:
   reflect what the new identity may read.
 
 Without the `storage` option the session lives in memory and is gone on a
-page reload. With it, the session is kept under the key `candledb:session`.
+page reload. With it, the session is kept under the key `candlebase:session`.
 `storage` can be `localStorage`, `sessionStorage`, or any object with
 `getItem`, `setItem` and `removeItem`; the methods may be asynchronous, which
 suits React Native's storage.
@@ -203,8 +203,8 @@ webhook handler) often needs to read and write without regard to the rules.
 Start the server with an admin key of at least 24 characters:
 
 ```sh
-./bin/candledb serve -admin-key "$(openssl rand -hex 24)"
-# or set CANDLEDB_ADMIN_KEY in the environment
+./bin/candlebase serve -admin-key "$(openssl rand -hex 24)"
+# or set CANDLEBASE_ADMIN_KEY in the environment
 ```
 
 A request that sends this key as its bearer token **bypasses the security
@@ -216,7 +216,7 @@ curl -s -X PUT http://localhost:8090/v1/documents/elsewhere/x \
 ```
 
 ```js
-const admin = createClient({ url, adminKey: process.env.CANDLEDB_ADMIN_KEY });
+const admin = createClient({ url, adminKey: process.env.CANDLEBASE_ADMIN_KEY });
 ```
 
 The key also unlocks `/metrics`. It must never reach a browser or a mobile
@@ -225,17 +225,17 @@ configured, admin access does not exist.
 
 ## Bringing your own tokens
 
-The built-in accounts are optional. CandleDB accepts any JWT that:
+The built-in accounts are optional. candlebase accepts any JWT that:
 
 - is signed with **HS256** using the server's secret,
 - has a `sub` claim (it becomes the user ID), and
 - has an `exp` claim in the future.
 
-So if you already have a login system, give candledb a secret you control
+So if you already have a login system, give candlebase a secret you control
 and have your system sign tokens with it:
 
 ```sh
-./bin/candledb serve -jwt-secret "$SHARED_SECRET" -disable-signup
+./bin/candlebase serve -jwt-secret "$SHARED_SECRET" -disable-signup
 ```
 
 The secret must be at least 32 bytes. Every claim in the token other than the

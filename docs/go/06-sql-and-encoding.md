@@ -1,7 +1,7 @@
 # 6. SQL and byte encoding
 
 This chapter covers the SQLite storage adapter: how Go talks to a SQL
-database, and how candledb turns values into bytes that sort correctly.
+database, and how candlebase turns values into bytes that sort correctly.
 
 ## What you will learn
 
@@ -15,7 +15,7 @@ database, and how candledb turns values into bytes that sort correctly.
 
 ## The feature
 
-Everything the server stores lives in one SQLite file, `candledb.db`, in the
+Everything the server stores lives in one SQLite file, `candlebase.db`, in the
 data directory. The adapter in `internal/adapters/sqlite` implements two
 ports from [chapter 4](04-interfaces-and-ports.md): `app.Store` for
 documents and `app.UserStore` for accounts
@@ -384,7 +384,7 @@ func (db *DB) migrate(ctx context.Context) error {
 `migrations` is a slice of SQL strings. A new file reports version 0 and
 runs every step. A file at version 1 runs the steps from index 1 on. A file
 with a higher version than the program knows was written by a newer
-candledb, and the program refuses to touch it.
+candlebase, and the program refuses to touch it.
 
 Each step and its version bump run in one transaction. If the program is
 killed half-way through a step, the file still has the old schema and the
@@ -730,7 +730,7 @@ Then look at a real database. Start a server with its data in a scratch
 directory:
 
 ```sh
-./bin/candledb serve -addr 127.0.0.1:18121 -data-dir /tmp/candledb-ch06 -dev-open-rules
+./bin/candlebase serve -addr 127.0.0.1:18121 -data-dir /tmp/candlebase-ch06 -dev-open-rules
 ```
 
 In a second terminal, store one document and read the tables with the
@@ -740,8 +740,8 @@ In a second terminal, store one document and read the tables with the
 curl -s -X PUT http://127.0.0.1:18121/v1/documents/people/ada \
   -d '{"name": "ab", "age": 1, "tags": ["x"], "address": {"city": "Rome"}}'
 
-sqlite3 /tmp/candledb-ch06/candledb.db "PRAGMA user_version; PRAGMA journal_mode;"
-sqlite3 /tmp/candledb-ch06/candledb.db "SELECT field, kind, hex(key) FROM idx ORDER BY field, kind;"
+sqlite3 /tmp/candlebase-ch06/candlebase.db "PRAGMA user_version; PRAGMA journal_mode;"
+sqlite3 /tmp/candlebase-ch06/candlebase.db "SELECT field, kind, hex(key) FROM idx ORDER BY field, kind;"
 ```
 
 The first command prints `1` and `wal`: one migration applied, write-ahead
@@ -768,7 +768,7 @@ Decode a few by hand:
 Finally, ask SQLite how it would run a range query on the index:
 
 ```sh
-sqlite3 /tmp/candledb-ch06/candledb.db "EXPLAIN QUERY PLAN SELECT id FROM idx WHERE parent='people' AND field='age' AND kind=0 AND key >= x'20' ORDER BY key, id LIMIT 10;"
+sqlite3 /tmp/candlebase-ch06/candlebase.db "EXPLAIN QUERY PLAN SELECT id FROM idx WHERE parent='people' AND field='age' AND kind=0 AND key >= x'20' ORDER BY key, id LIMIT 10;"
 ```
 
 The answer, `SEARCH idx USING PRIMARY KEY (parent=? AND field=? AND kind=? AND key>?)`,
@@ -800,8 +800,8 @@ a struct with the number of documents and the number of index entries.
 **How to know it works.** Your test passes, it fails if you swap the two
 numbers, and `go vet ./...` is clean.
 
-**Stretch.** Add a `candledb stats` command next to `backup` in
-[`cmd/candledb/tools.go`](../../cmd/candledb/tools.go) that opens the
+**Stretch.** Add a `candlebase stats` command next to `backup` in
+[`cmd/candlebase/tools.go`](../../cmd/candlebase/tools.go) that opens the
 database and prints the two numbers. `backup` is a model for the flag
 handling.
 

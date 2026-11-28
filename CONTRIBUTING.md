@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for wanting to improve candledb. This project is both a database
+Thank you for wanting to improve candlebase. This project is both a backend
 and a codebase people learn Go from, so a change is judged on two things:
 whether it is correct, and whether a beginner can still read the result.
 
@@ -10,7 +10,7 @@ You need Go 1.27 or newer, Node 20 or newer, and Docker for one optional
 check.
 
 ```sh
-make build          # the server, into bin/candledb
+make build          # the server, into bin/candlebase
 make check          # everything CI runs, except the container test
 make docker-smoke   # the container test
 make browser-test   # the todo example in three browsers

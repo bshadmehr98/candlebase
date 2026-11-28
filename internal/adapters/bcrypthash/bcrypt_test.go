@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/bcrypthash"
+	"github.com/bshadmehr98/candlebase/internal/adapters/bcrypthash"
 )
 
 func TestHashAndVerify(t *testing.T) {

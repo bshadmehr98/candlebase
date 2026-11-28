@@ -62,7 +62,7 @@ classDiagram
 The essential move is separating *describing* a change from *performing*
 it.
 
-## In candledb
+## In candlebase
 
 There are two levels of command, both in
 [`internal/domain/write.go`](../../../internal/domain/write.go).

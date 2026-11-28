@@ -48,7 +48,7 @@ the other, on the subject's own thread. Two weaknesses of that form matter
 here: a slow observer delays the subject, and an observer that calls back
 into the subject from inside `update` can deadlock or corrupt it.
 
-## In candledb
+## In candlebase
 
 Everything is in [`internal/app/listen.go`](../../../internal/app/listen.go).
 The file's opening comment states the roles:

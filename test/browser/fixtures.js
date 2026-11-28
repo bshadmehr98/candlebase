@@ -1,5 +1,5 @@
 // Fixtures are what Playwright calls the things a test needs before it can
-// start. This file adds one: `app`, a running candledb server with the todo
+// start. This file adds one: `app`, a running candlebase server with the todo
 // example's rules, plus a static file server for the example's page.
 import { test as base, expect } from "@playwright/test";
 import { createServer } from "node:http";
@@ -55,7 +55,7 @@ export const test = base.extend({
   // own user, and the rules give every user a private list.
   app: [
     async ({}, use) => {
-      const rules = await readFile(join(repoRoot, "examples/todo/candledb.rules"), "utf8");
+      const rules = await readFile(join(repoRoot, "examples/todo/candlebase.rules"), "utf8");
       // The app signs up a new user in every test, all from one address.
       const database = await startServer({ rules, args: ["-auth-rate", "1000", "-auth-burst", "1000"] });
       const files = await startStaticServer();

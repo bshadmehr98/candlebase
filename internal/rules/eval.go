@@ -7,7 +7,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 // Limits that keep one evaluation cheap and bounded.

@@ -9,15 +9,15 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/sqlite"
-	"github.com/bshadmehr98/candledb/internal/rules"
+	"github.com/bshadmehr98/candlebase/internal/adapters/sqlite"
+	"github.com/bshadmehr98/candlebase/internal/rules"
 )
 
 // checkRules parses a rules file and reports whether it is valid. It is
 // meant for CI and for checking a file before sending SIGHUP to a server.
 func checkRules(args []string, stdout io.Writer) error {
 	if len(args) != 1 {
-		return errors.New("usage: candledb check-rules <file>")
+		return errors.New("usage: candlebase check-rules <file>")
 	}
 	src, err := os.ReadFile(args[0])
 	if err != nil {
@@ -33,16 +33,16 @@ func checkRules(args []string, stdout io.Writer) error {
 // backup copies the database to a new file. It can run while a server is
 // using the same data directory.
 func backup(ctx context.Context, args []string, stdout, stderr io.Writer) error {
-	fs := flag.NewFlagSet("candledb backup", flag.ContinueOnError)
+	fs := flag.NewFlagSet("candlebase backup", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	dataDir := fs.String("data-dir", env("CANDLEDB_DATA_DIR", "./candledb-data"), "directory holding the database [CANDLEDB_DATA_DIR]")
+	dataDir := fs.String("data-dir", env("CANDLEBASE_DATA_DIR", "./candlebase-data"), "directory holding the database [CANDLEBASE_DATA_DIR]")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if fs.NArg() != 1 {
-		return errors.New("usage: candledb backup [-data-dir dir] <destination file>")
+		return errors.New("usage: candlebase backup [-data-dir dir] <destination file>")
 	}
-	source := filepath.Join(*dataDir, "candledb.db")
+	source := filepath.Join(*dataDir, "candlebase.db")
 	if _, err := os.Stat(source); err != nil {
 		return fmt.Errorf("no database to back up: %w", err)
 	}

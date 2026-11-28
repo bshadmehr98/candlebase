@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/domain"
+	"github.com/bshadmehr98/candlebase/internal/domain"
 )
 
 var now = time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)

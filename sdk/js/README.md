@@ -1,10 +1,10 @@
-# candledb-client
+# candlebase-client
 
-The JavaScript and TypeScript client for the candledb document database.
+The JavaScript and TypeScript client for candlebase, the open source realtime backend.
 It has no runtime dependencies and runs in browsers and in Node 20 or newer.
 
 ```sh
-npm install candledb-client
+npm install candlebase-client
 ```
 
 To work on the client itself, from this directory:
@@ -15,13 +15,13 @@ npm run build      # compiles src/ to dist/
 npm test           # builds, then runs the tests against a real server
 ```
 
-The tests start the server binary from `../../bin/candledb` (built on demand
-with `go build`); set `CANDLEDB_BIN` to use another one.
+The tests start the server binary from `../../bin/candlebase` (built on demand
+with `go build`); set `CANDLEBASE_BIN` to use another one.
 
 ## Getting started
 
 ```ts
-import { createClient, increment, serverTimestamp } from "candledb-client";
+import { createClient, increment, serverTimestamp } from "candlebase-client";
 
 const db = createClient({ url: "http://localhost:8090", storage: localStorage });
 
@@ -158,14 +158,14 @@ immediately reflect what the new identity may read.
 Server-side code can bypass security rules with the server's admin key:
 
 ```ts
-const admin = createClient({ url, adminKey: process.env.CANDLEDB_ADMIN_KEY });
+const admin = createClient({ url, adminKey: process.env.CANDLEBASE_ADMIN_KEY });
 ```
 
 Never ship the admin key to a browser.
 
 ## Errors
 
-Every failed operation rejects with a `CandleDBError` carrying the server's
+Every failed operation rejects with a `CandlebaseError` carrying the server's
 `code` and the HTTP `status`:
 
 | code | status | meaning |
@@ -190,4 +190,4 @@ Every failed operation rejects with a `CandleDBError` carrying the server's
 | `src/query.ts` | query description and a local implementation of query semantics |
 | `src/mutations.ts` | writes and their local estimate |
 | `src/values.ts` | value encoding, sentinels and the server's ordering |
-| `src/types.ts` | wire types and `CandleDBError` |
+| `src/types.ts` | wire types and `CandlebaseError` |

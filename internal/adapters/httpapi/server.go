@@ -14,8 +14,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/bshadmehr98/candledb/internal/adapters/instrumented"
-	"github.com/bshadmehr98/candledb/internal/app"
+	"github.com/bshadmehr98/candlebase/internal/adapters/instrumented"
+	"github.com/bshadmehr98/candlebase/internal/app"
 )
 
 // Server holds what the handlers need. Build one with New and mount

@@ -1,4 +1,4 @@
-# Design patterns in candledb
+# Design patterns in candlebase
 
 A design pattern is a named solution to a problem that keeps coming up. The
 name is the useful part. Once two people both know what "decorator" means,
@@ -53,7 +53,7 @@ function signature.
 
 Some smaller named ideas appear in the code without a page of their own:
 
-- **Composition root**: all wiring in `cmd/candledb`
+- **Composition root**: all wiring in `cmd/candlebase`
   ([hexagonal](../01-hexagonal.md)).
 - **Null object**: `rules.DenyAll()` and `rules.AllowAll()` are rule sets
   that need no special case in the caller, and the default logger discards
@@ -88,7 +88,7 @@ Every page has the same sections:
 
 1. **The problem**: what was awkward in this project.
 2. **The pattern**: the general idea, with a small diagram.
-3. **In candledb**: the files, with short excerpts copied from the source.
+3. **In candlebase**: the files, with short excerpts copied from the source.
 4. **What Go changes**: how the Go version differs from the classic one.
 5. **Costs and when not to use it.**
 6. **Questions to check your understanding**: answerable by reading the

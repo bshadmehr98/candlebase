@@ -1,6 +1,6 @@
 package rules
 
-import "github.com/bshadmehr98/candledb/internal/domain"
+import "github.com/bshadmehr98/candlebase/internal/domain"
 
 // Method is an operation a rule can allow.
 type Method string

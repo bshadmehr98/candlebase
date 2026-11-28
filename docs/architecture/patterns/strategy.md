@@ -49,7 +49,7 @@ classDiagram
 The benefit is that choosing *which* way and carrying it *out* become
 separate pieces of code, each simpler than the combined version.
 
-## In candledb
+## In candlebase
 
 ### A strategy as a value: the query plan
 
@@ -339,7 +339,7 @@ Goal: `request.resource.data.slug.startsWith("post-")` works in a rule.
    count.
 
 How to verify: `go test ./internal/rules` passes, and
-`candledb check-rules` accepts a file using the method. Count the files you
+`candlebase check-rules` accepts a file using the method. Count the files you
 edited outside the table and its test. That number is what the table
 pattern buys.
 
