@@ -7,7 +7,9 @@ const out = execFileSync("npm", ["pack", "--dry-run", "--json"], {
   stdio: ["ignore", "pipe", "ignore"],
   shell: process.platform === "win32",
 });
-const files = JSON.parse(out)[0].files.map((f) => f.path);
+// Older npm prints a list with one entry per package, newer npm an object keyed by name.
+const result = JSON.parse(out);
+const files = (Array.isArray(result) ? result[0] : Object.values(result)[0]).files.map((f) => f.path);
 
 const required = ["dist/index.js", "dist/index.d.ts", "package.json", "README.md"];
 const forbidden = ["src/", "test/", "scripts/", "node_modules/"];
