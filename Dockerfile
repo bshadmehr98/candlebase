@@ -32,5 +32,5 @@ CMD ["serve"]
 
 # Labels that registries read: they link the image to its source and licence.
 LABEL org.opencontainers.image.source="https://github.com/bshadmehr98/candlebase" \
-      org.opencontainers.image.description="An open source realtime backend in one binary" \
+      org.opencontainers.image.description="A self-hosted backend with a rules file instead of server code" \
       org.opencontainers.image.licenses="MIT"

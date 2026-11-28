@@ -4,10 +4,10 @@
 [![Security](https://github.com/bshadmehr98/candlebase/actions/workflows/security.yml/badge.svg)](https://github.com/bshadmehr98/candlebase/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-An open source realtime backend in one binary: documents, live queries,
-accounts and security rules, in the spirit of Firebase. A frontend talks to
-it directly, with no application server of your own in between. It is one
-static binary and one SQLite file.
+A self-hosted backend your frontend talks to directly, with a rules file
+instead of server code. It stores documents, answers live queries, signs
+users in, and checks every read and write against a short security rules
+file. It is one static binary and one SQLite file.
 
 It is also a codebase written to be read. The documentation walks through it
 to teach Go, hexagonal architecture and a handful of design patterns. See
