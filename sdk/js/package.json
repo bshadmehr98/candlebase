@@ -1,7 +1,7 @@
 {
   "name": "candlebase-client",
   "version": "0.1.0",
-  "description": "Client SDK for candlebase, the open source realtime backend in one binary",
+  "description": "Client SDK for candlebase, a self-hosted backend your frontend talks to directly, with a rules file instead of server code",
   "license": "MIT",
   "repository": {
     "type": "git",

@@ -1,6 +1,7 @@
 # candlebase-client
 
-The JavaScript and TypeScript client for candlebase, the open source realtime backend.
+The JavaScript and TypeScript client for candlebase, a self-hosted backend
+your frontend talks to directly, with a rules file instead of server code.
 It has no runtime dependencies and runs in browsers and in Node 20 or newer.
 
 ```sh

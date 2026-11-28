@@ -21,7 +21,7 @@ import (
 // version is replaced at build time: go build -ldflags "-X main.version=1.2.3"
 var version = "dev"
 
-const usage = `candlebase - an open source realtime backend in one binary
+const usage = `candlebase - a self-hosted backend with a rules file instead of server code
 
 Usage:
   candlebase serve [flags]          run the server
