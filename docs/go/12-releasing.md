@@ -179,8 +179,8 @@ The job installs dependencies with `npm ci` (exactly what
 `package-lock.json` says, unlike `npm install`), compiles the TypeScript,
 runs the same package check as CI, and publishes.
 
-`--provenance` makes npm record which repository, commit and workflow
-built the package, and shows that on the package's page. It is evidence
+npm records which repository, commit and workflow
+built the package (its *provenance*), and shows that on the package's page. It is evidence
 that the published files came from this source and not from someone's
 laptop.
 
@@ -201,31 +201,34 @@ is the default for every job, and each publishing job adds one thing:
 | tag (in tag.yml) | `contents: write`, `actions: write` | to create the tag and start this workflow |
 | binaries | `contents: write` | to create the release |
 | image | `packages: write` | to push to the registry |
-| npm | `id-token: write` | to prove its identity for provenance |
+| npm | `id-token: write` | to prove to npm which workflow is publishing |
 
 The GitHub release and the image are published with the token GitHub
 creates for each run, which expires when the run ends. Nothing has to be
 stored.
 
-npm is a different company, so it needs a secret: an access token created
-on npmjs.com and saved in the repository as `NPM_TOKEN` (Settings, then
-Secrets and variables, then Actions). The workflow reads it only in the
-one step that publishes:
+npm needs nothing stored either. The package's settings on npmjs.com name
+a *trusted publisher*: this repository and `release.yml`. The job asks
+GitHub for a short-lived identity token (that is what `id-token: write`
+allows), and npm accepts it in place of a password. The package page can
+then refuse every other way of publishing, including tokens stolen from a
+laptop. A trusted publisher can only be added to a package that exists, so
+the very first version was published by hand, with two-factor
+authentication; the job skips a version that is already on npm:
 
 ```yaml
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          if npm view "candlebase-client@$VERSION" version >/dev/null 2>&1; then
 ```
 
-Docker Hub works the same way: a Docker Hub access token in the secret
+Docker Hub is a different story: it needs a Docker Hub access token in the secret
 `DOCKERHUB_TOKEN`, and the account name in the repository *variable*
 `DOCKERHUB_USERNAME` (a variable, because the name is public anyway and
 appears in the image's name). Without the variable, the image goes to
 GitHub's registry only.
 
 Secrets are not passed to workflows started from a fork's pull request,
-and GitHub masks them in logs. If the secret is missing, the job fails with
-a message saying so, and the other two publish normally.
+and GitHub masks them in logs. If one publishing job fails, the others still
+publish normally.
 
 A tag created with a run's own token does not start other workflows:
 GitHub's guard against one workflow endlessly triggering another. So
@@ -271,10 +274,11 @@ Nobody pushes a tag by hand. A release is a pull request:
    the merge commit and starts the release. Watch it with `gh run watch`.
 5. Check the results: the Releases page, `docker pull`, `npm view candlebase-client`.
 
-The first time, three things need doing by hand: the `NPM_TOKEN` and
-`DOCKERHUB_TOKEN` secrets and the `DOCKERHUB_USERNAME` variable, and,
-after the first image is pushed, setting the package's visibility to
-public on GitHub (new packages there start private).
+The first time, a few things need doing by hand: the `DOCKERHUB_TOKEN`
+secret and the `DOCKERHUB_USERNAME` variable; publishing the first version
+of `candlebase-client` from a laptop and then adding the trusted publisher
+on npmjs.com; and, after the first image is pushed, setting the package's
+visibility to public on GitHub (new packages there start private).
 
 ## What a release does not do
 
