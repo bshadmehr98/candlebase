@@ -9,6 +9,8 @@ are released together and always carry the same version.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-02
+
 ### Added
 
 - First public release. The server stores schemaless JSON documents in
@@ -31,4 +33,5 @@ are released together and always carry the same version.
 - Published as archives for six platforms, a container image for amd64 and
   arm64 on Docker Hub and GitHub's registry, a Go module and an npm package.
 
-[Unreleased]: https://github.com/bshadmehr98/candlebase/commits/main
+[Unreleased]: https://github.com/bshadmehr98/candlebase/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/bshadmehr98/candlebase/releases/tag/v0.1.0
