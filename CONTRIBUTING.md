@@ -42,13 +42,17 @@ make help           # all targets
   [docs/architecture/01-hexagonal.md](docs/architecture/01-hexagonal.md).
 - New dependencies need a good reason. The server has three.
 - Comments explain why, in full sentences, for a reader who is new to Go.
-- Commit and pull request titles are used to generate release notes, so
-  write them for someone reading a list of changes.
+- A pull request that changes what users get adds an entry to
+  [CHANGELOG.md](CHANGELOG.md) under `## [Unreleased]`, written for someone
+  reading the release notes. CI checks it; a change no user can notice gets
+  the `no-changelog` label instead.
 
 ## Releases
 
-Maintainers release by pushing a version tag;
-[docs/go/12-releasing.md](docs/go/12-releasing.md) describes the process.
+Maintainers release by merging a release pull request, which tags and
+publishes the version. [design/versioning.md](design/versioning.md) says
+how the version is chosen, and
+[docs/go/12-releasing.md](docs/go/12-releasing.md) how the release works.
 
 ## License
 

@@ -1,0 +1,64 @@
+# Turns a merged release pull request into a release.
+#
+# A release pull request changes only CHANGELOG.md: it renames the
+# "## [Unreleased]" section to "## [0.2.0] - <date>". When that reaches
+# main, this workflow sees a version in the changelog with no tag yet,
+# tags the merge commit v0.2.0 and starts release.yml on the tag.
+# design/versioning.md and docs/go/12-releasing.md explain the process.
+name: Tag
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag a new version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to create the tag
+      actions: write # to start the release workflow
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # every tag, to compare with
+      - name: Find a version without a tag
+        id: v
+        run: |
+          version=$(scripts/changelog.sh latest)
+          if [ -z "$version" ]; then
+            echo "The changelog has no released version yet; nothing to do."
+            exit 0
+          fi
+          if git rev-parse --quiet --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already tagged; nothing to do."
+            exit 0
+          fi
+          # A typo such as 0.1.0 after 0.2.0 would otherwise be published.
+          newest=$(git tag --list 'v[0-9]*' | sed 's/^v//' | sort -V | tail -n 1)
+          if [ -n "$newest" ] && [ "$(printf '%s\n%s\n' "$newest" "$version" | sort -V | tail -n 1)" != "$version" ]; then
+            echo "::error::The changelog's newest version $version is lower than the newest tag v$newest."
+            exit 1
+          fi
+          scripts/changelog.sh notes "$version" >/dev/null # fails if the section is empty
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Tag and start the release
+        if: steps.v.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.v.outputs.version }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          # A tag created with this run's token does not start other
+          # workflows (GitHub's guard against loops), so start it by name.
+          gh workflow run release.yml --ref "$TAG"
+          echo "Tagged $GITHUB_SHA as $TAG and started the release."
