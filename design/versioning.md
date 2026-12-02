@@ -59,10 +59,12 @@ instead.
 
 ### Prereleases
 
-A version may carry a suffix: `2.0.0-rc.1` comes before `2.0.0`. Prereleases
-are published but never become the default (`latest` on npm and the image
-registries; pip skips them unless asked). Every major release after 1.0
-goes out as at least one release candidate first.
+A version may carry a suffix: `2.0.0-rc.1` comes before `2.0.0`. Only
+`-alpha.N`, `-beta.N` and `-rc.N` are used, because Python packages can
+express exactly those (`2.0.0rc1`; `scripts/changelog.sh pep440` converts).
+Prereleases are published but never become the default (`latest` on npm and
+the image registries; pip skips them unless asked). Every major release
+after 1.0 goes out as at least one release candidate first.
 
 ### The changelog decides
 
@@ -96,11 +98,15 @@ The tag is the release, and nobody pushes it by hand:
 2. **Release pull request.** After the maintainer agrees, it opens a pull
    request that only renames `## [Unreleased]` to `## [X.Y.Z] - <date>`,
    starts a new empty `[Unreleased]`, updates the comparison links, and
-   bumps the version in any file that holds one. The maintainer reviews it
-   and merges it. Closing it releases nothing.
-3. **Tag.** On `main`, `.github/workflows/tag.yml` finds a changelog
-   version without a tag, tags the merge commit `vX.Y.Z` and starts the
-   release workflow.
+   bumps the version in any file that holds one. Its title is
+   `Release vX.Y.Z`. The maintainer reviews it and merges it. Closing it
+   releases nothing.
+3. **Tag.** On `main`, `.github/workflows/tag.yml` sees a merged
+   `Release vX.Y.Z` commit, checks that the changelog's newest version is
+   `X.Y.Z`, untagged and newer than every tag, and that every file holding
+   the version agrees, then tags the merge commit `vX.Y.Z` and starts the
+   release workflow. Any other commit to `main` releases nothing, even one
+   that edits the changelog's version headings.
 4. **Publish.** `.github/workflows/release.yml` runs all of CI on the tag,
    then publishes every artefact (part 2) and a GitHub release whose notes
    are that version's changelog section.

@@ -266,12 +266,14 @@ Nobody pushes a tag by hand. A release is a pull request:
 2. When it is time to release, choose the version by the rules above. The
    headings under `[Unreleased]` mostly decide it: anything Removed or
    **Breaking** is the biggest bump, Fixed alone the smallest.
-3. Open a *release pull request*: a pull request whose only change renames
-   `## [Unreleased]` to `## [0.1.0] - 2026-12-02` and starts a new, empty
-   `[Unreleased]` above it. The review is the last look at the version
-   number and the notes before they are public.
-4. Merge it. `tag.yml` sees a version in the changelog with no tag, tags
-   the merge commit and starts the release. Watch it with `gh run watch`.
+3. Open a *release pull request* titled `Release v0.1.0`, whose only
+   change renames `## [Unreleased]` to `## [0.1.0] - 2026-12-02` and starts
+   a new, empty `[Unreleased]` above it. The review is the last look at the
+   version number and the notes before they are public.
+4. Merge it. `tag.yml` sees the merged `Release v0.1.0`, checks that the
+   changelog's newest version is 0.1.0 and has no tag yet, tags the merge
+   commit and starts the release. Any other commit to `main` releases
+   nothing. Watch it with `gh run watch`.
 5. Check the results: the Releases page, `docker pull`, `npm view candlebase-client`.
 
 The first time, a few things need doing by hand: the `DOCKERHUB_TOKEN`
