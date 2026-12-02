@@ -5,6 +5,9 @@
 #                                       (prints nothing if there is none yet)
 #   scripts/changelog.sh notes 0.2.0    that version's section, without its
 #                                       heading: the release notes
+#   scripts/changelog.sh pep440 0.2.0-rc.1
+#                                       the same version as Python writes it,
+#                                       e.g. 0.2.0rc1 (0.2.0 stays 0.2.0)
 #
 # A released version is a heading such as "## [0.2.0] - 2026-12-02".
 # "## [Unreleased]" is never a version. design/versioning.md explains how
@@ -39,8 +42,12 @@ notes)
 	fi
 	printf '%s\n' "$notes"
 	;;
+pep440)
+	version="${2:?usage: changelog.sh pep440 VERSION}"
+	printf '%s\n' "$version" | sed -E 's/-alpha\.?([0-9]+)$/a\1/; s/-beta\.?([0-9]+)$/b\1/; s/-rc\.?([0-9]+)$/rc\1/'
+	;;
 *)
-	echo "usage: changelog.sh latest | notes VERSION" >&2
+	echo "usage: changelog.sh latest | notes VERSION | pep440 VERSION" >&2
 	exit 2
 	;;
 esac
