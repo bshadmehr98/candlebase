@@ -37,7 +37,7 @@ jobs:
             exit 0
           fi
           echo "::error::This pull request changes what ships but not CHANGELOG.md:"
-          printf '  %s\n' $shipped
+          printf '%s\n' "$shipped" | sed 's/^/  /'
           echo "Add an entry under '## [Unreleased]' (Added, Changed, Deprecated, Removed, Fixed or Security),"
           echo "or add the 'no-changelog' label if no user can notice the change."
           exit 1
