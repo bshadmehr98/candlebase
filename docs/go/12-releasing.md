@@ -7,7 +7,7 @@ binary they can download, an image they can run, a package they can install.
 ## What you will learn
 
 - What a release is, and what a version number promises.
-- How one git tag becomes three published things.
+- How a merged pull request becomes a git tag, and the tag three published things.
 - How Go modules are released (it is less than you expect).
 - How to build a container image for two CPU architectures without emulation.
 - How a workflow gets permission to publish, and how to give it as little as possible.
@@ -15,14 +15,16 @@ binary they can download, an image they can run, a package they can install.
 
 ## The feature
 
-Pushing a tag such as `v0.1.0` starts
+Merging a *release pull request* (described [below](#making-a-release))
+makes [`.github/workflows/tag.yml`](../../.github/workflows/tag.yml) tag
+the merge commit, for example `v0.1.0`. The tag starts
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
 which runs all of CI and then publishes:
 
 | What | Where | How people get it |
 |---|---|---|
 | Server binaries for six platforms | A GitHub release | Download an archive from the repository's Releases page |
-| Container image for amd64 and arm64 | GitHub's container registry | `docker pull ghcr.io/bshadmehr98/candlebase` |
+| Container image for amd64 and arm64 | Docker Hub and GitHub's container registry | `docker pull` from either |
 | JavaScript client | npm | `npm install candlebase-client` |
 | Go module | Nowhere: the tag is the release | `go install github.com/bshadmehr98/candlebase/cmd/candlebase@latest` |
 
@@ -31,6 +33,9 @@ All four carry the same version number, taken from the tag.
 ## Where the code is
 
 - [`.github/workflows/release.yml`](../../.github/workflows/release.yml): the workflow.
+- [`.github/workflows/tag.yml`](../../.github/workflows/tag.yml): tags a merged release pull request.
+- [`CHANGELOG.md`](../../CHANGELOG.md) and [`scripts/changelog.sh`](../../scripts/changelog.sh): the release notes, and the script that reads them.
+- [`design/versioning.md`](../../design/versioning.md): the rules for choosing the version.
 - [`scripts/build-release.sh`](../../scripts/build-release.sh): builds the binary archives.
 - [`Dockerfile`](../../Dockerfile): the image, built for two architectures.
 - [`sdk/js/package.json`](../../sdk/js/package.json): what npm publishes.
@@ -39,6 +44,8 @@ All four carry the same version number, taken from the tag.
 ## Version numbers
 
 The project uses *semantic versioning*: `MAJOR.MINOR.PATCH`.
+[`design/versioning.md`](../../design/versioning.md) holds the full rules
+and lists exactly what the number makes promises about.
 
 - **PATCH** (0.1.0 to 0.1.1): fixes only. Safe to take without reading anything.
 - **MINOR** (0.1.1 to 0.2.0): new features; existing code keeps working.
@@ -46,8 +53,10 @@ The project uses *semantic versioning*: `MAJOR.MINOR.PATCH`.
 
 Two special cases:
 
-- While the major version is 0, anything may change in any release. That
-  is the honest label for a young project.
+- While the major version is 0, the levels shift down by one: a breaking
+  change bumps the minor (0.4.2 to 0.5.0), everything else the patch. That
+  is the honest label for a young project, and still tells users which
+  releases are safe to take.
 - A suffix marks a *prerelease*: `0.2.0-rc.1` comes before `0.2.0`. The
   workflow publishes prereleases, but does not make them the default: the
   image tag `latest` and the npm tag `latest` stay on the last full release.
@@ -92,12 +101,13 @@ Two consequences:
 ```
             ┌─ binaries ── GitHub release
 version ─┐  │
-         ├──┼─ image ───── ghcr.io
+         ├──┼─ image ───── Docker Hub, ghcr.io
 verify ──┘  │
             └─ npm ─────── npmjs.com
 ```
 
-`version` turns the tag into a version number and checks its form.
+`version` turns the tag into a version number, checks its form, and
+checks that `CHANGELOG.md` has a section for it.
 `verify` runs every CI job:
 
 ```yaml
@@ -127,13 +137,18 @@ Someone who downloads an archive can check it:
 sha256sum -c checksums.txt --ignore-missing
 ```
 
-`gh release create` then creates the release and attaches the files.
-`--generate-notes` writes the list of changes from the pull requests and
-commits since the previous tag.
+`gh release create` then creates the release and attaches the files. Its
+notes are the version's section of [`CHANGELOG.md`](../../CHANGELOG.md),
+which `scripts/changelog.sh notes 0.1.0` prints. A prerelease without a
+section gets notes generated from the pull requests since the previous tag.
 
 ### The container image
 
-The image is built for `linux/amd64` and `linux/arm64`, so the same name
+The image is pushed under two names, one on Docker Hub (where people look
+first) and `ghcr.io/bshadmehr98/candlebase` (next to the code, with no
+download limits).
+
+It is built for `linux/amd64` and `linux/arm64`, so the same name
 works on an ordinary server, a Raspberry Pi and an Apple-silicon laptop.
 
 The slow way to build for another architecture is to emulate its CPU. The
@@ -164,8 +179,8 @@ The job installs dependencies with `npm ci` (exactly what
 `package-lock.json` says, unlike `npm install`), compiles the TypeScript,
 runs the same package check as CI, and publishes.
 
-`--provenance` makes npm record which repository, commit and workflow
-built the package, and shows that on the package's page. It is evidence
+npm records which repository, commit and workflow
+built the package (its *provenance*), and shows that on the package's page. It is evidence
 that the published files came from this source and not from someone's
 laptop.
 
@@ -183,32 +198,50 @@ is the default for every job, and each publishing job adds one thing:
 
 | Job | Extra permission | Why |
 |---|---|---|
+| tag (in tag.yml) | `contents: write`, `actions: write` | to create the tag and start this workflow |
 | binaries | `contents: write` | to create the release |
 | image | `packages: write` | to push to the registry |
-| npm | `id-token: write` | to prove its identity for provenance |
+| npm | `id-token: write` | to prove to npm which workflow is publishing |
 
 The GitHub release and the image are published with the token GitHub
 creates for each run, which expires when the run ends. Nothing has to be
 stored.
 
-npm is a different company, so it needs a secret: an access token created
-on npmjs.com and saved in the repository as `NPM_TOKEN` (Settings, then
-Secrets and variables, then Actions). The workflow reads it only in the
-one step that publishes:
+npm needs nothing stored either. The package's settings on npmjs.com name
+a *trusted publisher*: this repository and `release.yml`. The job asks
+GitHub for a short-lived identity token (that is what `id-token: write`
+allows), and npm accepts it in place of a password. The package page can
+then refuse every other way of publishing, including tokens stolen from a
+laptop. A trusted publisher can only be added to a package that exists, so
+the very first version was published by hand, with two-factor
+authentication; the job skips a version that is already on npm:
 
 ```yaml
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          if npm view "candlebase-client@$VERSION" version >/dev/null 2>&1; then
 ```
 
+Docker Hub is a different story: it needs a Docker Hub access token in the secret
+`DOCKERHUB_TOKEN`, and the account name in the repository *variable*
+`DOCKERHUB_USERNAME` (a variable, because the name is public anyway and
+appears in the image's name). Without the variable, the image goes to
+GitHub's registry only.
+
 Secrets are not passed to workflows started from a fork's pull request,
-and GitHub masks them in logs. If the secret is missing, the job fails with
-a message saying so, and the other two publish normally.
+and GitHub masks them in logs. If one publishing job fails, the others still
+publish normally.
+
+A tag created with a run's own token does not start other workflows:
+GitHub's guard against one workflow endlessly triggering another. So
+`tag.yml` starts the release by name, which that guard allows:
+
+```yaml
+          gh workflow run release.yml --ref "$TAG"
+```
 
 ## Rehearsing
 
 Because a release cannot be taken back, the workflow can be run without
-releasing. Start it by hand from the Actions tab, or with:
+releasing. Start it by hand on a branch from the Actions tab, or with:
 
 ```sh
 gh workflow run release.yml
@@ -225,30 +258,34 @@ The archives can be downloaded from the run's page to try.
 
 ## Making a release
 
-1. Make sure `main` is green.
-2. Choose the version by the rules above.
-3. Tag and push:
+Nobody pushes a tag by hand. A release is a pull request:
 
-   ```sh
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
-
-4. Watch the run: `gh run watch`.
+1. Every pull request that changes what users get adds an entry to
+   [`CHANGELOG.md`](../../CHANGELOG.md) under `## [Unreleased]`
+   ([`changelog.yml`](../../.github/workflows/changelog.yml) checks this).
+2. When it is time to release, choose the version by the rules above. The
+   headings under `[Unreleased]` mostly decide it: anything Removed or
+   **Breaking** is the biggest bump, Fixed alone the smallest.
+3. Open a *release pull request*: a pull request whose only change renames
+   `## [Unreleased]` to `## [0.1.0] - 2026-12-02` and starts a new, empty
+   `[Unreleased]` above it. The review is the last look at the version
+   number and the notes before they are public.
+4. Merge it. `tag.yml` sees a version in the changelog with no tag, tags
+   the merge commit and starts the release. Watch it with `gh run watch`.
 5. Check the results: the Releases page, `docker pull`, `npm view candlebase-client`.
 
-The first time, two things need doing by hand: add the `NPM_TOKEN` secret,
-and, after the first image is pushed, set the package's visibility to
-public on GitHub (new packages there start private).
+The first time, a few things need doing by hand: the `DOCKERHUB_TOKEN`
+secret and the `DOCKERHUB_USERNAME` variable; publishing the first version
+of `candlebase-client` from a laptop and then adding the trusted publisher
+on npmjs.com; and, after the first image is pushed, setting the package's
+visibility to public on GitHub (new packages there start private).
 
 ## What a release does not do
 
 - **Sign the binaries.** There are checksums, which detect a corrupted
   download, but nothing that proves who built the archives. macOS and
   Windows will warn about unsigned programs.
-- **Publish to Docker Hub**, Homebrew or any Linux distribution.
-- **Keep a hand-written changelog.** The release notes are generated from
-  commit and pull request titles, which makes those titles worth writing well.
+- **Publish to Homebrew** or any Linux distribution.
 - **Deploy anything.** Nothing running anywhere is updated by a release.
 
 ## Try it

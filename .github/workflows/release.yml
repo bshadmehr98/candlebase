@@ -1,13 +1,16 @@
-# Publishes a release when a version tag is pushed:
+# Publishes a release of a version tag. Usually tag.yml creates the tag
+# when a release pull request is merged and starts this workflow on it;
+# pushing a tag by hand works too:
 #
 #     git tag v0.1.0 && git push origin v0.1.0
 #
 # It runs the whole CI workflow first, then publishes three things: archives
-# of the server binary on a GitHub release, a container image on GitHub's
-# registry, and the JavaScript client on npm. The version comes from the tag.
+# of the server binary on a GitHub release, a container image on Docker Hub
+# and GitHub's registry, and the JavaScript client on npm. The version comes
+# from the tag, the release notes from that version's CHANGELOG.md section.
 #
-# Started by hand from the Actions tab it is a rehearsal: everything is
-# built, nothing is published. docs/go/12-releasing.md explains it all.
+# Started by hand on a branch it is a rehearsal: everything is built,
+# nothing is published. docs/go/12-releasing.md explains it all.
 name: Release
 
 on:
@@ -34,6 +37,7 @@ jobs:
       prerelease: ${{ steps.v.outputs.prerelease }}
       publish: ${{ steps.v.outputs.publish }}
     steps:
+      - uses: actions/checkout@v7
       - id: v
         env:
           REF_TYPE: ${{ github.ref_type }}
@@ -54,6 +58,11 @@ jobs:
           # A version with a suffix (1.2.3-rc.1) is a prerelease: published,
           # but not what people get by default.
           case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          # A full release needs its notes in CHANGELOG.md before anything
+          # is published. A prerelease without a section gets generated notes.
+          if [ "$publish" = true ] && [ "$prerelease" = false ]; then
+            scripts/changelog.sh notes "$version" >/dev/null
+          fi
           {
             echo "version=$version"
             echo "prerelease=$prerelease"
@@ -90,9 +99,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.version }}
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
-          flags=(--title "$TAG" --generate-notes --verify-tag)
+          flags=(--title "$TAG" --verify-tag)
+          if scripts/changelog.sh notes "$VERSION" > notes.md 2>/dev/null; then
+            flags+=(--notes-file notes.md)
+          else
+            flags+=(--generate-notes)
+          fi
           if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
           gh release create "$TAG" release/* "${flags[@]}"
 
@@ -104,6 +119,8 @@ jobs:
     permissions:
       contents: read
       packages: write # to push to GitHub's container registry
+    env:
+      DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -114,11 +131,18 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
-          image="ghcr.io/${REPOSITORY,,}" # registry names must be lower case
-          tags="$image:$VERSION"
-          # "latest" only ever points at a full release.
-          if [ "$PRERELEASE" = false ]; then tags="$tags,$image:latest"; fi
-          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          # The same image under two names. Registry names are lower case.
+          images=("ghcr.io/${REPOSITORY,,}")
+          if [ -n "$DOCKERHUB_USERNAME" ]; then
+            images+=("docker.io/${DOCKERHUB_USERNAME,,}/candlebase")
+          fi
+          tags=()
+          for image in "${images[@]}"; do
+            tags+=("$image:$VERSION")
+            # "latest" only ever points at a full release.
+            if [ "$PRERELEASE" = false ]; then tags+=("$image:latest"); fi
+          done
+          echo "tags=$(IFS=,; echo "${tags[*]}")" >> "$GITHUB_OUTPUT"
       - name: Sign in to the registry
         if: needs.version.outputs.publish == 'true'
         uses: docker/login-action@v4
@@ -126,6 +150,12 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+      - name: Sign in to Docker Hub
+        if: needs.version.outputs.publish == 'true' && env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Build for amd64 and arm64, and push
         uses: docker/build-push-action@v7
         with:
@@ -142,7 +172,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      id-token: write # lets npm record which workflow built the package
+      id-token: write # trusted publishing: proves to npm which workflow is publishing
     defaults:
       run:
         working-directory: sdk/js
@@ -150,7 +180,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24 # its npm (11.5.1 or newer) can publish without a token
           registry-url: https://registry.npmjs.org
       - run: npm ci --no-audit --no-fund
       - name: Set the package version from the tag
@@ -161,14 +191,18 @@ jobs:
       - name: Publish to npm
         if: needs.version.outputs.publish == 'true'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::The repository has no NPM_TOKEN secret, so the client was not published. Add it under Settings > Secrets and variables > Actions, then re-run this job."
-            exit 1
+          # Already published (by hand, or by an earlier attempt of this job):
+          # a version can never be published twice, so there is nothing to do.
+          if npm view "candlebase-client@$VERSION" version >/dev/null 2>&1; then
+            echo "candlebase-client@$VERSION is already on npm."
+            exit 0
           fi
           # Prereleases go under the "next" tag, so "npm install candlebase-client"
           # keeps giving people the last full release.
           if [ "$PRERELEASE" = true ]; then tag=next; else tag=latest; fi
-          npm publish --provenance --access public --tag "$tag"
+          # No token: npm trusts this repository's release.yml (set up on the
+          # package's page on npmjs.com) and records provenance by itself.
+          npm publish --access public --tag "$tag"
